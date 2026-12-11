@@ -11,6 +11,7 @@ import '../widgets/audio_toggles.dart';
 import '../widgets/theme_toggle.dart';
 import 'game_screen.dart';
 import 'level_list_screen.dart';
+import 'tutorial_screen.dart';
 
 // Pantalla de inicio: cabecera con el aguacate y las 3 dificultades con su
 // progreso x/30.
@@ -21,8 +22,26 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressController>();
     return Scaffold(
-      // El nombre va en la cabecera; la barra solo lleva el botón de tema.
-      appBar: AppBar(actions: const [SfxToggle(), MusicToggle(), ThemeToggle()]),
+      // El nombre va en la cabecera; la barra lleva la ayuda y los botones de
+      // efectos, música y tema.
+      appBar: AppBar(
+        actions: [
+          IconButton(
+            key: const ValueKey('help'),
+            tooltip: 'Cómo se juega',
+            icon: const Icon(Icons.help_outline),
+            onPressed: () {
+              context.read<AudioController>().play(Sfx.tap);
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const TutorialScreen()),
+              );
+            },
+          ),
+          const SfxToggle(),
+          const MusicToggle(),
+          const ThemeToggle(),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
