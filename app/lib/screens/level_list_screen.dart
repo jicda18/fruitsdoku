@@ -7,7 +7,7 @@ import '../models/level.dart';
 import '../state/progress_controller.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
-import '../widgets/theme_toggle.dart';
+import '../widgets/brand_app_bar.dart';
 import 'game_screen.dart';
 
 const _tileDuration = Duration(milliseconds: 200);
@@ -62,10 +62,7 @@ class _LevelListScreenState extends State<LevelListScreen> with SingleTickerProv
     final progress = context.watch<ProgressController>();
     final levels = progress.levelsFile.levels[widget.difficulty]!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(difficultyLabels[widget.difficulty]!),
-        actions: const [ThemeToggle()],
-      ),
+      appBar: BrandAppBar(subtitle: difficultyLabels[widget.difficulty]!),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),

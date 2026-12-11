@@ -8,6 +8,8 @@ import 'services/theme_store.dart';
 import 'state/progress_controller.dart';
 import 'state/theme_controller.dart';
 import 'theme/app_theme.dart';
+import 'widgets/brand_app_bar.dart';
+import 'widgets/loading_view.dart';
 
 void main() {
   registerFontLicenses();
@@ -61,12 +63,15 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return _app(
-            const Scaffold(body: Center(child: Text('No se pudieron cargar los niveles'))),
+            const Scaffold(
+              appBar: BrandAppBar(),
+              body: Center(child: Text('No se pudieron cargar los niveles')),
+            ),
           );
         }
         final progress = snapshot.data;
         if (progress == null) {
-          return _app(const Scaffold(body: Center(child: CircularProgressIndicator())));
+          return _app(const LoadingView());
         }
         return ChangeNotifierProvider.value(
           value: progress,

@@ -8,7 +8,7 @@ import '../state/game_controller.dart';
 import '../state/progress_controller.dart';
 import '../theme/motion.dart';
 import '../widgets/board_view.dart';
-import '../widgets/theme_toggle.dart';
+import '../widgets/brand_app_bar.dart';
 import '../widgets/victory_overlay.dart';
 
 // Nombre visible de cada dificultad.
@@ -110,8 +110,8 @@ class _GameScreenState extends State<GameScreen> {
       value: _game,
       child: Consumer<GameController>(
         builder: (context, game, _) => Scaffold(
-          appBar: AppBar(
-            title: Text('${difficultyLabels[level.difficulty]} · Nivel ${level.index + 1}'),
+          appBar: BrandAppBar(
+            subtitle: '${difficultyLabels[level.difficulty]} · Nivel ${level.index + 1}',
             actions: [
               IconButton(
                 key: const ValueKey('restart'),
@@ -119,7 +119,6 @@ class _GameScreenState extends State<GameScreen> {
                 icon: const Icon(Icons.refresh),
                 onPressed: game.solved ? null : game.restart,
               ),
-              const ThemeToggle(),
             ],
           ),
           body: SafeArea(

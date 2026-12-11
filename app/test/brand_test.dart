@@ -1,0 +1,70 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fruitsdoku/main.dart';
+import 'package:fruitsdoku/models/level.dart';
+import 'package:fruitsdoku/services/levels_repository.dart';
+import 'package:fruitsdoku/services/progress_store.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers.dart';
+
+// Repositorio que no termina nunca de cargar, para ver la pantalla de carga.
+class _PendingLevelsRepository extends LevelsRepository {
+  final _never = Completer<LevelsFile>();
+
+  @override
+  Future<LevelsFile> load() => _never.future;
+}
+
+Future<void> pumpLoading(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues({});
+  await tester.pumpWidget(
+    FruitsdokuApp(levelsRepository: _PendingLevelsRepository(), progressStore: ProgressStore()),
+  );
+  await tester.pump();
+  await tester.pump();
+}
+
+void main() {
+  testWidgets('el aguacate y el nombre están en el inicio, la lista y el juego', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await pumpApp(tester);
+    expect(find.byKey(const ValueKey('brand-title')), findsOneWidget);
+    expect(find.text('Fruitsdoku'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('difficulty-easy')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('brand-title')), findsOneWidget);
+    expect(find.text('Fácil'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('level-easy-01')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('brand-title')), findsOneWidget);
+    expect(find.text('Fácil · Nivel 1'), findsOneWidget);
+  });
+
+  testWidgets('la pantalla de carga muestra el aguacate saltando', (tester) async {
+    await pumpLoading(tester);
+    expect(find.byKey(const ValueKey('loading-avocado')), findsOneWidget);
+    expect(find.text('Cargando…'), findsOneWidget);
+    final before = tester.getRect(find.byKey(const ValueKey('loading-avocado'))).top;
+    await tester.pump(const Duration(milliseconds: 300));
+    final after = tester.getRect(find.byKey(const ValueKey('loading-avocado'))).top;
+    expect(after, lessThan(before));
+    // Desmontar para parar la animación en bucle.
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('con reducir movimiento, el aguacate de carga está quieto', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpLoading(tester);
+    expect(find.byKey(const ValueKey('loading-avocado')), findsOneWidget);
+    expect(tester.hasRunningAnimations, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
+}
