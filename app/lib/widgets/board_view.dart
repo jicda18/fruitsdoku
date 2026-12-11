@@ -11,7 +11,6 @@ import '../theme/palette.dart';
 import 'victory_overlay.dart';
 
 const _maxBoardSide = 600.0;
-const _boardRadius = 16.0;
 const _colorDuration = Duration(milliseconds: 150);
 const _popDuration = Duration(milliseconds: 250);
 const _shakeDuration = Duration(milliseconds: 300);
@@ -42,14 +41,11 @@ class BoardView extends StatelessWidget {
         final side = math.min(_maxBoardSide, math.min(constraints.maxWidth, constraints.maxHeight));
         // El padding del contenedor es igual al hueco entre celdas.
         final cellSide = (side - gap * (level.size + 1)) / level.size;
+        // Sin fondo propio: entre las celdas se ve el fondo de la pantalla.
         return Container(
           width: side,
           height: side,
           padding: EdgeInsets.all(gap),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(_boardRadius),
-          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
