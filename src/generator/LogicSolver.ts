@@ -103,8 +103,71 @@ export const LogicSolver = (board: number[]): LogicResult => {
     return false;
   };
 
+  // Bloquea los candidatos de `unit` que no están en `keep`. Devuelve si eliminó alguno.
+  const eliminateExcept = (unit: number, keep: (cell: number) => boolean): boolean => {
+    let changed = false;
+    for (const cell of units[unit]!) {
+      if (cells[cell] === CANDIDATE && !keep(cell)) {
+        cells[cell] = BLOCKED;
+        changed = true;
+      }
+    }
+    return changed;
+  };
+
+  // Técnica 2 — confinement: si todos los candidatos de una región están en una sola
+  // fila o columna, se eliminan los demás candidatos de esa fila o columna. Y a la
+  // inversa: si los de una fila o columna están en una sola región, se eliminan los
+  // demás candidatos de esa región.
+  const confinement = (): boolean => {
+    // Región → fila o columna.
+    for (let region = 0; region < size; region++) {
+      if (unitHasToken[REGION + region]) {
+        continue;
+      }
+      const candidates = candidatesOf(REGION + region);
+      if (candidates.length === 0) {
+        continue;
+      }
+      const row = rowOf(candidates[0]!);
+      if (candidates.every((cell) => rowOf(cell) === row)) {
+        if (eliminateExcept(ROW + row, (cell) => regionOf(cell) === region)) {
+          return true;
+        }
+      }
+      const col = colOf(candidates[0]!);
+      if (candidates.every((cell) => colOf(cell) === col)) {
+        if (eliminateExcept(COL + col, (cell) => regionOf(cell) === region)) {
+          return true;
+        }
+      }
+    }
+
+    // Fila o columna → región.
+    for (let unit = ROW; unit < REGION; unit++) {
+      if (unitHasToken[unit]) {
+        continue;
+      }
+      const candidates = candidatesOf(unit);
+      if (candidates.length === 0) {
+        continue;
+      }
+      const region = regionOf(candidates[0]!);
+      if (candidates.every((cell) => regionOf(cell) === region)) {
+        if (eliminateExcept(REGION + region, (cell) => units[unit]!.includes(cell))) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  };
+
   // Técnicas por nivel; en cada paso se aplica la de menor nivel que produzca cambios.
-  const techniques: [Technique, () => boolean][] = [[1, single]];
+  const techniques: [Technique, () => boolean][] = [
+    [1, single],
+    [2, confinement],
+  ];
 
   // Alguna unidad sin ficha se ha quedado sin candidatos: el tablero no tiene solución.
   const isDead = (): boolean => {

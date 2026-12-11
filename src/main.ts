@@ -1,16 +1,16 @@
-import { FindSolutions } from "./common/FindSolutions.js";
+import { CountSolutions } from "./common/CountSolutions.js";
+import { CreateRandom } from "./common/Random.js";
+import { GenerateBoard } from "./generator/GenerateBoard.js";
 import { LogicSolver } from "./generator/LogicSolver.js";
 
-// Tablero fácil hecho a mano (solución 1,3,5,0,2,4): cada región se reduce
-// a un solo candidato tras colocar la ficha anterior.
-const easy = [
-  [1, 0, 2, 2, 2, 2],
-  [1, 1, 1, 1, 2, 2],
-  [3, 3, 3, 3, 3, 2],
-  [3, 4, 4, 4, 4, 4],
-  [4, 4, 4, 5, 5, 5],
-  [5, 5, 5, 5, 5, 5],
-].flat();
-
-console.log("FindSolutions:", JSON.stringify(FindSolutions(easy)));
-console.log("LogicSolver:", JSON.stringify(LogicSolver(easy)));
+// Prueba manual: tableros generados con solución única, clasificados por técnica.
+const rng = CreateRandom(5);
+const byTechnique: Record<string, number> = {};
+for (let i = 0; i < 300; i++) {
+  const board = GenerateBoard(6 + (i % 5), rng);
+  if (CountSolutions(board, 2) !== 1) continue;
+  const result = LogicSolver(board);
+  const key = result.solved ? `técnica ${result.maxTechnique}` : "sin resolver";
+  byTechnique[key] = (byTechnique[key] ?? 0) + 1;
+}
+console.log(byTechnique);
