@@ -9,6 +9,8 @@ Package manager is **pnpm** (pinned via `devEngines` in `package.json`).
 - `pnpm dev`: run `src/main.ts` with `tsx` in watch mode with the Node inspector on. `.vscode/launch.json` "Debug dev" wraps this.
 - `pnpm build`: type-check and compile `src/` to `dist/` with `tsc`.
 - `pnpm start`: run the compiled `dist/main.js`.
+- `pnpm generate [--seed N] [--max-attempts M]`: generate 30 unique-solution levels per difficulty (easy, medium, hard) with a seeded PRNG and write `levels/levels.json`. Defaults: seed 1, 200000 attempts. Exits 1 without writing if a difficulty cannot be filled. Same seed → byte-identical file.
+- `pnpm verify-levels`: check `levels/levels.json` (well-formed boards, unique solution matching `FindSolutions`, `LogicSolver` technique matching the difficulty, steps, ordering, ids, no duplicates). Lists failures and exits 1 if any.
 
 There is no test runner, linter or formatter set up. `src/main.ts` is a scratch entry point: edit the hard-coded board there to try the functions.
 
