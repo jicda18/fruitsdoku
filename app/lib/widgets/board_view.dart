@@ -8,10 +8,15 @@ import '../logic/board_rules.dart';
 import '../state/game_controller.dart';
 import '../theme/palette.dart';
 
-const _conflictColor = Color(0xFFE53935);
 const _maxBoardSide = 600.0;
+const _boardRadius = 16.0;
+const _colorDuration = Duration(milliseconds: 150);
 
-// Tablero jugable: colores de región, marcas y conflictos en rojo.
+// Hueco entre celdas según el tamaño del tablero.
+double boardGap(int size) => size <= 8 ? 3 : 2;
+
+// Tablero jugable: celdas redondeadas separadas por un hueco, colores de
+// región según el tema, marcas y conflictos en rojo.
 class BoardView extends StatelessWidget {
   const BoardView({super.key, this.enabled = true});
 
@@ -24,6 +29,9 @@ class BoardView extends StatelessWidget {
     final level = game.level;
     final cells = game.cells;
     final conflicts = game.conflicts;
+    final theme = Theme.of(context);
+    final regionColors = regionColorsFor(theme.brightness);
+    final gap = boardGap(level.size);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -31,30 +39,35 @@ class BoardView extends StatelessWidget {
           _maxBoardSide,
           math.min(constraints.maxWidth, constraints.maxHeight),
         );
-        final cellSide = side / level.size;
-        return SizedBox(
+        // El padding del contenedor es igual al hueco entre celdas.
+        final cellSide = (side - gap * (level.size + 1)) / level.size;
+        return Container(
           width: side,
           height: side,
-          child: DecoratedBox(
-            decoration: BoxDecoration(border: Border.all(color: Colors.black54, width: 2)),
-            child: Column(
-              children: [
-                for (var row = 0; row < level.size; row++)
-                  Row(
-                    children: [
-                      for (var col = 0; col < level.size; col++)
-                        _Cell(
-                          index: row * level.size + col,
-                          side: cellSide - 4 / level.size,
-                          color: regionColorsLight[level.board[row * level.size + col]],
-                          mark: cells[row * level.size + col],
-                          conflict: conflicts.contains(row * level.size + col),
-                          onTap: enabled ? () => game.tap(row * level.size + col) : null,
-                        ),
-                    ],
-                  ),
-              ],
-            ),
+          padding: EdgeInsets.all(gap),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(_boardRadius),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (var row = 0; row < level.size; row++)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (var col = 0; col < level.size; col++)
+                      _Cell(
+                        index: row * level.size + col,
+                        side: cellSide,
+                        color: regionColors[level.board[row * level.size + col]],
+                        mark: cells[row * level.size + col],
+                        conflict: conflicts.contains(row * level.size + col),
+                        onTap: enabled ? () => game.tap(row * level.size + col) : null,
+                      ),
+                  ],
+                ),
+            ],
           ),
         );
       },
@@ -81,12 +94,15 @@ class _Cell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final red = conflictColor(theme.brightness);
+    final crossColor = theme.brightness == Brightness.dark ? Colors.white54 : Colors.black38;
     final content = switch (mark) {
       CellMark.empty => const SizedBox.shrink(),
       CellMark.cross => Icon(
-        Icons.close,
+        Icons.close_rounded,
         key: ValueKey('cross-$index'),
-        color: Colors.black38,
+        color: crossColor,
         size: side * 0.5,
       ),
       CellMark.avocado => Padding(
@@ -100,14 +116,14 @@ class _Cell extends StatelessWidget {
       key: ValueKey('cell-$index'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: _colorDuration,
         width: side,
         height: side,
         decoration: BoxDecoration(
-          color: conflict ? Color.lerp(color, _conflictColor, 0.55) : color,
-          border: conflict
-              ? Border.all(color: _conflictColor, width: 2)
-              : Border.all(color: Colors.black12, width: 0.5),
+          color: conflict ? Color.lerp(color, red, 0.45) : color,
+          borderRadius: BorderRadius.circular(side * 0.18),
+          border: Border.all(color: conflict ? red : Colors.transparent, width: 2.5),
         ),
         child: conflict
             ? KeyedSubtree(key: ValueKey('conflict-$index'), child: Center(child: content))
