@@ -1,14 +1,16 @@
-// Punto de entrada de `pnpm generate [--seed N] [--max-attempts M]`: genera 30 niveles
-// con solución única por dificultad y los escribe en levels/levels.json.
+// Punto de entrada de `pnpm generate [--seed N] [--max-attempts M]`: genera tableros,
+// los repara hasta que tengan solución única, los clasifica por puntuación y escribe
+// 30 niveles por dificultad en levels/levels.json y los tableros sobrantes en
+// levels/pool.json.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CountSolutions } from "../common/CountSolutions.js";
 import { CreateRandom } from "../common/Random.js";
-import { GenerateBoard } from "./GenerateBoard.js";
+import type { Difficulty } from "./Difficulty.js";
+import { Classify, DIFFICULTIES, Fits, SIZE_RANGES, Score } from "./Difficulty.js";
+import { GenerateBoardWithTokens } from "./GenerateBoard.js";
 import { LogicSolver } from "./LogicSolver.js";
-
-type Difficulty = "easy" | "medium" | "hard";
+import { MakeUnique } from "./MakeUnique.js";
 
 interface Level {
   id: string;
@@ -16,6 +18,7 @@ interface Level {
   board: number[];
   solution: number[];
   steps: number;
+  score: number;
 }
 
 interface LevelsFile {
@@ -24,12 +27,29 @@ interface LevelsFile {
   levels: Record<Difficulty, Level[]>;
 }
 
+interface PoolBoard {
+  size: number;
+  board: number[];
+  solution: number[];
+  steps: number;
+  score: number;
+  difficulty: Difficulty; // la que le da su puntuación, aunque su tamaño no encaje
+}
+
+interface PoolFile {
+  version: 1;
+  seed: number;
+  boards: PoolBoard[];
+}
+
 const LEVELS_PER_DIFFICULTY = 30;
+const MAX_PER_SIZE = 20; // con 30 niveles y dos tamaños, deja al menos 10 del otro
+const MIN_PER_SIZE = LEVELS_PER_DIFFICULTY - MAX_PER_SIZE;
 const MIN_SIZE = 6;
 const MAX_SIZE = 10;
 const SIZES = Array.from({ length: MAX_SIZE - MIN_SIZE + 1 }, (_, i) => MIN_SIZE + i);
-const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
-const OUTPUT = fileURLToPath(new URL("../../levels/levels.json", import.meta.url));
+const LEVELS_OUTPUT = fileURLToPath(new URL("../../levels/levels.json", import.meta.url));
+const POOL_OUTPUT = fileURLToPath(new URL("../../levels/pool.json", import.meta.url));
 
 // Lee un argumento entero `--name N` de la línea de comandos.
 const readIntArg = (name: string, fallback: number): number => {
@@ -50,15 +70,14 @@ const maxAttempts = readIntArg("--max-attempts", 200000);
 
 const rng = CreateRandom(seed);
 const levels: Record<Difficulty, Level[]> = { easy: [], medium: [], hard: [] };
+const pool: PoolBoard[] = [];
 const seen = new Set<string>();
-// Tableros válidos que la reserva de tamaños rechazó, en orden de generación.
-// Si se agotan los intentos, completan las dificultades que no llegaron a 30.
-const reserve: Record<Difficulty, Level[]> = { easy: [], medium: [], hard: [] };
 
 const isFull = (): boolean =>
   DIFFICULTIES.every((difficulty) => levels[difficulty].length >= LEVELS_PER_DIFFICULTY);
 
-const sizesIn = (list: Level[]): Set<number> => new Set(list.map((level) => level.size));
+const countSize = (list: { size: number }[], size: number): number =>
+  list.filter((item) => item.size === size).length;
 
 const start = Date.now();
 let attempts = 0;
@@ -68,47 +87,39 @@ while (attempts < maxAttempts && !isFull()) {
   const size = SIZES[attempts % SIZES.length]!;
   attempts++;
 
-  const board = GenerateBoard(size, rng);
-  const key = board.join(",");
+  // Generar y reparar; si no se puede reparar, se descarta.
+  const { board: raw, tokens } = GenerateBoardWithTokens(size, rng);
+  const board = MakeUnique(raw, tokens, rng);
+  if (board === null) {
+    continue;
+  }
 
-  // Descartar duplicados, tableros sin solución única y los que exigen adivinar.
-  // CountSolutions va antes que LogicSolver porque es mucho más barato.
+  // Descartar duplicados y los tableros que exigen adivinar.
+  const key = board.join(",");
   if (seen.has(key)) {
     continue;
   }
-  if (CountSolutions(board, 2) !== 1) {
-    continue;
-  }
+  seen.add(key);
+
   const result = LogicSolver(board);
   if (!result.solved) {
     continue;
   }
 
-  const difficulty = DIFFICULTIES[result.maxTechnique - 1]!;
+  const score = Score(result);
+  const difficulty = Classify(result);
   const list = levels[difficulty];
-  if (list.length >= LEVELS_PER_DIFFICULTY) {
-    continue;
+
+  // Entra en levels si encaja y quedan huecos en su dificultad y en su tamaño.
+  if (
+    Fits(difficulty, size) &&
+    list.length < LEVELS_PER_DIFFICULTY &&
+    countSize(list, size) < MAX_PER_SIZE
+  ) {
+    list.push({ id: "", size, board, solution: result.solution, steps: result.steps, score });
+  } else {
+    pool.push({ size, board, solution: result.solution, steps: result.steps, score, difficulty });
   }
-
-  const level: Level = { id: "", size, board, solution: result.solution, steps: result.steps };
-  seen.add(key);
-
-  // Reserva de tamaños: dejar hueco para al menos un nivel de cada tamaño.
-  const present = sizesIn(list);
-  const missing = SIZES.filter((s) => !present.has(s)).length;
-  if (present.has(size) && list.length >= LEVELS_PER_DIFFICULTY - missing) {
-    reserve[difficulty].push(level);
-    continue;
-  }
-
-  list.push(level);
-}
-
-// Reserva flexible: si se agotaron los intentos, completar con los tableros apartados.
-for (const difficulty of DIFFICULTIES) {
-  const list = levels[difficulty];
-  const extra = reserve[difficulty].slice(0, Math.max(0, LEVELS_PER_DIFFICULTY - list.length));
-  list.push(...extra);
 }
 
 const seconds = ((Date.now() - start) / 1000).toFixed(1);
@@ -117,49 +128,66 @@ console.log(`Semilla ${seed}: ${attempts} intentos en ${seconds} s`);
 // Recuento por dificultad y por tamaño.
 for (const difficulty of DIFFICULTIES) {
   const list = levels[difficulty];
-  const bySize = SIZES.map((s) => `${s}×${s}: ${list.filter((l) => l.size === s).length}`);
+  const [min, max] = SIZE_RANGES[difficulty];
+  const bySize = [min, max].map((s) => `${s}×${s}: ${countSize(list, s)}`);
   console.log(`  ${difficulty.padEnd(6)} ${String(list.length).padStart(2)} | ${bySize.join("  ")}`);
 }
+console.log(`  pool   ${pool.length} tableros`);
 
 if (!isFull()) {
   console.error(
-    `No se llegó a ${LEVELS_PER_DIFFICULTY} niveles por dificultad en ${maxAttempts} intentos. No se escribe el archivo.`,
+    `No se llegó a ${LEVELS_PER_DIFFICULTY} niveles por dificultad (al menos ${MIN_PER_SIZE} por tamaño) en ${maxAttempts} intentos. No se escribe ningún archivo.`,
   );
   process.exit(1);
 }
 
-// Ordenar por steps, luego size y, para desempatar, board.join(",") lexicográfico; asignar ids.
+// Orden: score, luego size y, para desempatar, board.join(",") lexicográfico.
+const compare = (a: { score: number; size: number; board: number[] }, b: typeof a): number => {
+  if (a.score !== b.score) return a.score - b.score;
+  if (a.size !== b.size) return a.size - b.size;
+  const keyA = a.board.join(",");
+  const keyB = b.board.join(",");
+  return keyA < keyB ? -1 : keyA > keyB ? 1 : 0;
+};
+
 for (const difficulty of DIFFICULTIES) {
   const list = levels[difficulty];
-  list.sort((a, b) => {
-    if (a.steps !== b.steps) return a.steps - b.steps;
-    if (a.size !== b.size) return a.size - b.size;
-    const keyA = a.board.join(",");
-    const keyB = b.board.join(",");
-    return keyA < keyB ? -1 : keyA > keyB ? 1 : 0;
-  });
+  list.sort(compare);
   list.forEach((level, index) => {
     level.id = `${difficulty}-${String(index + 1).padStart(2, "0")}`;
   });
-
-  const present = sizesIn(list);
-  const missing = SIZES.filter((s) => !present.has(s));
-  if (missing.length > 0) {
-    console.warn(`Aviso: ${difficulty} no tiene niveles de tamaño ${missing.join(", ")}.`);
-  }
 }
 
+// El pool se ordena primero por dificultad (easy, medium, hard).
+pool.sort(
+  (a, b) =>
+    DIFFICULTIES.indexOf(a.difficulty) - DIFFICULTIES.indexOf(b.difficulty) || compare(a, b),
+);
+
 // El id va primero en cada nivel para que el JSON sea legible.
-const data: LevelsFile = {
+const toLevel = ({ id, size, board, solution, steps, score }: Level): Level => ({
+  id,
+  size,
+  board,
+  solution,
+  steps,
+  score,
+});
+
+const levelsData: LevelsFile = {
   version: 1,
   seed,
   levels: {
-    easy: levels.easy.map(({ id, size, board, solution, steps }) => ({ id, size, board, solution, steps })),
-    medium: levels.medium.map(({ id, size, board, solution, steps }) => ({ id, size, board, solution, steps })),
-    hard: levels.hard.map(({ id, size, board, solution, steps }) => ({ id, size, board, solution, steps })),
+    easy: levels.easy.map(toLevel),
+    medium: levels.medium.map(toLevel),
+    hard: levels.hard.map(toLevel),
   },
 };
 
-mkdirSync(dirname(OUTPUT), { recursive: true });
-writeFileSync(OUTPUT, JSON.stringify(data, null, 2) + "\n");
-console.log(`Escrito ${OUTPUT}`);
+const poolData: PoolFile = { version: 1, seed, boards: pool };
+
+mkdirSync(dirname(LEVELS_OUTPUT), { recursive: true });
+writeFileSync(LEVELS_OUTPUT, JSON.stringify(levelsData, null, 2) + "\n");
+writeFileSync(POOL_OUTPUT, JSON.stringify(poolData, null, 2) + "\n");
+console.log(`Escrito ${LEVELS_OUTPUT}`);
+console.log(`Escrito ${POOL_OUTPUT}`);
