@@ -128,7 +128,7 @@ void main() {
     expect(find.byKey(const ValueKey('conflict-badge-0')), findsOneWidget);
   });
 
-  testWidgets('colocar la solución de easy-01 muestra el diálogo y lo marca como completado', (
+  testWidgets('colocar la solución del primer nivel fácil muestra el diálogo y lo marca como completado', (
     tester,
   ) async {
     await start(tester);
@@ -194,9 +194,9 @@ void main() {
     tester,
   ) async {
     await start(tester);
-    final hard30 = levels.levels[Difficulty.hard]!.last;
-    await openLevel(tester, hard30);
-    await placeSolution(tester, hard30);
+    final lastHard = levels.levels[Difficulty.hard]!.last;
+    await openLevel(tester, lastHard);
+    await placeSolution(tester, lastHard);
 
     expect(find.text('¡Nivel completado!'), findsOneWidget);
     expect(find.text('Siguiente'), findsNothing);

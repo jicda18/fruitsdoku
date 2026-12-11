@@ -14,6 +14,9 @@ import 'game_screen.dart';
 
 const _tileDuration = Duration(milliseconds: 200);
 const _tileStagger = Duration(milliseconds: 20);
+// Solo las primeras fichas se animan, para que la entrada no dure en proporción al
+// número de niveles.
+const _animatedTiles = 30;
 
 // Cuadrícula con los niveles de una dificultad y su estado.
 class LevelListScreen extends StatefulWidget {
@@ -25,7 +28,8 @@ class LevelListScreen extends StatefulWidget {
   State<LevelListScreen> createState() => _LevelListScreenState();
 }
 
-class _LevelListScreenState extends State<LevelListScreen> with SingleTickerProviderStateMixin {
+class _LevelListScreenState extends State<LevelListScreen>
+    with SingleTickerProviderStateMixin {
   // Una sola animación para la entrada escalonada de todas las fichas.
   late final AnimationController _entry = AnimationController(vsync: this);
 
@@ -33,8 +37,14 @@ class _LevelListScreenState extends State<LevelListScreen> with SingleTickerProv
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_entry.duration != null) return;
-    final count = context.read<ProgressController>().levelsFile.levels[widget.difficulty]!.length;
-    _entry.duration = _tileDuration + _tileStagger * (count - 1);
+    final total = context
+        .read<ProgressController>()
+        .levelsFile
+        .levels[widget.difficulty]!
+        .length;
+    final count = total < _animatedTiles ? total : _animatedTiles;
+    _entry.duration =
+        _tileDuration + _tileStagger * (count > 0 ? count - 1 : 0);
     if (reduceMotion(context)) {
       _entry.value = 1;
     } else {
@@ -68,18 +78,24 @@ class _LevelListScreenState extends State<LevelListScreen> with SingleTickerProv
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
-          child: GridView.count(
-            crossAxisCount: 5,
+          child: GridView.builder(
             padding: const EdgeInsets.all(16),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            children: [
-              for (final (i, level) in levels.indexed)
-                _Entry(
-                  animation: _tileAnimation(i),
-                  child: _LevelTile(level: level, status: progress.statusOf(level)),
-                ),
-            ],
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 5,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+            ),
+            itemCount: levels.length,
+            itemBuilder: (context, i) {
+              final level = levels[i];
+              final tile = _LevelTile(
+                level: level,
+                status: progress.statusOf(level),
+              );
+              // Más allá de las primeras fichas no hay animación de entrada.
+              if (i >= _animatedTiles) return tile;
+              return _Entry(animation: _tileAnimation(i), child: tile);
+            },
           ),
         ),
       ),
@@ -99,7 +115,10 @@ class _Entry extends StatelessWidget {
     return FadeTransition(
       opacity: animation,
       child: SlideTransition(
-        position: Tween(begin: const Offset(0, 0.25), end: Offset.zero).animate(animation),
+        position: Tween(
+          begin: const Offset(0, 0.25),
+          end: Offset.zero,
+        ).animate(animation),
         child: child,
       ),
     );
@@ -119,18 +138,11 @@ class _LevelTile extends StatelessWidget {
     // Tono claro de la dificultad (en oscuro se mezcla con el fondo oscuro).
     final soft = Color.lerp(color, scheme.surface, 0.72)!;
     final (background, foreground, border) = switch (status) {
-      LevelStatus.locked => (scheme.surfaceContainerHighest, scheme.outline, null),
       LevelStatus.available => (soft, scheme.onSurface, null),
       LevelStatus.inProgress => (soft, scheme.onSurface, color),
       LevelStatus.completed => (color, Colors.white, null),
     };
     final badge = switch (status) {
-      LevelStatus.locked => Icon(
-        Icons.lock_rounded,
-        size: 14,
-        color: foreground,
-        key: const ValueKey('status-locked'),
-      ),
       LevelStatus.available => null,
       LevelStatus.inProgress => Icon(
         Icons.edit_rounded,
@@ -145,42 +157,38 @@ class _LevelTile extends StatelessWidget {
         key: const ValueKey('status-completed'),
       ),
     };
-    final locked = status == LevelStatus.locked;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(14),
-      side: border == null ? BorderSide.none : BorderSide(color: border, width: 2.5),
+      side: border == null
+          ? BorderSide.none
+          : BorderSide(color: border, width: 2.5),
     );
 
     final audio = context.read<AudioController>();
-    final tile = Material(
+    return Material(
       key: ValueKey('level-${level.id}'),
       color: background,
       shape: shape,
       child: InkWell(
         customBorder: shape,
-        // Un nivel bloqueado no se puede abrir.
-        onTap: locked
-            ? null
-            : () {
-                audio.play(Sfx.tap);
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => GameScreen(level: level)),
-                );
-              },
+        onTap: () {
+          audio.play(Sfx.tap);
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => GameScreen(level: level)),
+          );
+        },
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               '${level.index + 1}',
-              style: Theme.of(context).textTheme.titleLarge!.copyWith(color: foreground),
+              style: Theme.of(context).textTheme.titleLarge!
+                  .copyWith(color: foreground),
             ),
             ?badge,
           ],
         ),
       ),
     );
-    // Tocar un nivel bloqueado suena «no», sin efecto visual de toque.
-    if (!locked) return tile;
-    return GestureDetector(onTap: () => audio.play(Sfx.locked), child: tile);
   }
 }

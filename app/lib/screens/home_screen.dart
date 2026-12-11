@@ -13,8 +13,8 @@ import 'game_screen.dart';
 import 'level_list_screen.dart';
 import 'tutorial_screen.dart';
 
-// Pantalla de inicio: cabecera con el aguacate y las 3 dificultades con su
-// progreso x/30.
+// Pantalla de inicio: cabecera con el aguacate y las cuatro dificultades con
+// su progreso completados/total.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -78,7 +78,11 @@ class _Header extends StatelessWidget {
       children: [
         SvgPicture.asset('assets/avocado.svg', width: 96, height: 96),
         const SizedBox(height: 8),
-        Text('Fruitsdoku', key: const ValueKey('home-title'), style: textTheme.displaySmall),
+        Text(
+          'Fruitsdoku',
+          key: const ValueKey('home-title'),
+          style: textTheme.displaySmall,
+        ),
         Text(
           'Un aguacate por fila, columna y región',
           style: textTheme.bodyMedium,
@@ -89,9 +93,13 @@ class _Header extends StatelessWidget {
   }
 }
 
-// Tarjeta de una dificultad con su color, el contador x/30 y una barra.
+// Tarjeta de una dificultad con su color, el contador completados/total y una barra.
 class _DifficultyCard extends StatelessWidget {
-  const _DifficultyCard({required this.difficulty, required this.completed, required this.total});
+  const _DifficultyCard({
+    required this.difficulty,
+    required this.completed,
+    required this.total,
+  });
 
   final Difficulty difficulty;
   final int completed;
@@ -110,7 +118,9 @@ class _DifficultyCard extends StatelessWidget {
         onTap: () {
           context.read<AudioController>().play(Sfx.tap);
           Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => LevelListScreen(difficulty: difficulty)),
+            MaterialPageRoute<void>(
+              builder: (_) => LevelListScreen(difficulty: difficulty),
+            ),
           );
         },
         child: Padding(

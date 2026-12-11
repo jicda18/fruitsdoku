@@ -67,7 +67,10 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/levels.json
+    - assets/levels/easy.json
+    - assets/levels/medium.json
+    - assets/levels/hard.json
+    - assets/levels/superHard.json
     - assets/avocado.svg
     - assets/avocado_sad.svg
     - assets/fonts/OFL-Baloo2.txt

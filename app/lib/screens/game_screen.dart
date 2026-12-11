@@ -21,6 +21,7 @@ const difficultyLabels = {
   Difficulty.easy: 'Fácil',
   Difficulty.medium: 'Medio',
   Difficulty.hard: 'Difícil',
+  Difficulty.superHard: 'Súper difícil',
 };
 
 // Retardo entre la victoria y el diálogo, para dejar ver la celebración.
@@ -200,7 +201,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       child: Consumer<GameController>(
         builder: (context, game, _) => Scaffold(
           appBar: BrandAppBar(
-            subtitle: '${difficultyLabels[level.difficulty]} · Nivel ${level.index + 1}',
+            subtitle:
+                '${difficultyLabels[level.difficulty]} · Nivel ${level.index + 1}',
             actions: [
               IconButton(
                 key: const ValueKey('restart'),

@@ -37,7 +37,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    await pumpApp(tester);
+    final levels = await pumpApp(tester);
     // En el inicio la barra no lleva marca: el nombre va en la cabecera.
     expect(find.byKey(const ValueKey('brand-title')), findsNothing);
     expect(find.byKey(const ValueKey('home-title')), findsOneWidget);
@@ -48,7 +48,7 @@ void main() {
     expect(find.byKey(const ValueKey('brand-title')), findsOneWidget);
     expect(find.text('Fácil'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('level-easy-01')));
+    await tester.tap(find.byKey(ValueKey('level-${levels.levels[Difficulty.easy]!.first.id}')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('brand-title')), findsOneWidget);
     expect(find.text('Fácil · Nivel 1'), findsOneWidget);

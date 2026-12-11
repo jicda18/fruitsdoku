@@ -31,7 +31,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  // Monta la app y abre easy-01 con el cronómetro en 0:00.
+  // Monta la app y abre el primer nivel fácil con el cronómetro en 0:00.
   Future<void> openEasy1(WidgetTester tester, {Map<String, Object> prefs = const {}}) async {
     SharedPreferences.setMockInitialValues(prefs);
     audio = FakeAudioEngine();

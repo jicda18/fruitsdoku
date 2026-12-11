@@ -1,16 +1,18 @@
 // Punto de entrada de `pnpm calibrate-levels [--seed N] [--samples M]`: para cada tamaño
-// de 6 a 10 genera, repara y resuelve tableros hasta tener M resueltos, e imprime los
-// percentiles de la puntuación, el porcentaje con técnica 3 y el que necesita adivinar.
+// de 6 a 12 genera, repara y resuelve tableros hasta tener M resueltos, e imprime los
+// percentiles de la puntuación, el porcentaje con técnica 3, el que necesita adivinar
+// y el reparto por dificultad según los umbrales actuales.
 // Sirve para fijar THRESHOLDS y WEIGHTS en Difficulty.ts.
 import { CreateRandom } from "../common/Random.js";
-import { Score, THRESHOLDS, WEIGHTS } from "./Difficulty.js";
+import type { Difficulty } from "./Difficulty.js";
+import { Classify, DIFFICULTIES, Score, THRESHOLDS, WEIGHTS } from "./Difficulty.js";
 import { GenerateBoardWithTokens } from "./GenerateBoard.js";
 import { LogicSolver } from "./LogicSolver.js";
 import { MakeUnique } from "./MakeUnique.js";
 
 const MIN_SIZE = 6;
-const MAX_SIZE = 10;
-const PERCENTILES = [10, 25, 50, 75, 90];
+const MAX_SIZE = 12;
+const PERCENTILES = [10, 25, 50, 75, 90, 98];
 
 // Lee un argumento entero `--name N` de la línea de comandos.
 const readIntArg = (name: string, fallback: number): number => {
@@ -42,7 +44,7 @@ console.log(`Pesos ${JSON.stringify(WEIGHTS)}`);
 console.log(`Umbrales actuales ${JSON.stringify(THRESHOLDS)}`);
 console.log("");
 console.log(
-  ["tamaño", ...PERCENTILES.map((p) => `p${p}`), "técnica 3", "adivinar", "intentos", "reparados"]
+  ["tamaño", ...PERCENTILES.map((p) => `p${p}`), "técnica 3", "adivinar", "intentos", "reparados", ...DIFFICULTIES]
     .map((title) => title.padStart(11))
     .join(""),
 );
@@ -53,6 +55,7 @@ for (let size = MIN_SIZE; size <= MAX_SIZE; size++) {
   let repaired = 0;
   let guess = 0;
   let technique3 = 0;
+  const byDifficulty: Record<Difficulty, number> = { easy: 0, medium: 0, hard: 0, superHard: 0 };
 
   while (scores.length < samples) {
     attempts++;
@@ -72,6 +75,7 @@ for (let size = MIN_SIZE; size <= MAX_SIZE; size++) {
       technique3++;
     }
     scores.push(Score(result));
+    byDifficulty[Classify(result)]++;
   }
 
   scores.sort((a, b) => a - b);
@@ -82,6 +86,7 @@ for (let size = MIN_SIZE; size <= MAX_SIZE; size++) {
     percent(guess, repaired),
     String(attempts),
     String(repaired),
+    ...DIFFICULTIES.map((difficulty) => percent(byDifficulty[difficulty], scores.length)),
   ];
   console.log(row.map((cell) => cell.padStart(11)).join(""));
 }

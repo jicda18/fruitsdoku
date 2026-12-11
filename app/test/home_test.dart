@@ -29,11 +29,36 @@ void main() {
     });
     await pumpApp(tester);
 
+    final total = levels.levels[Difficulty.easy]!.length;
     expect(find.text('Fruitsdoku'), findsOneWidget);
-    expect(find.text('3/30'), findsOneWidget);
-    expect(barOf(tester, Difficulty.easy), closeTo(3 / 30, 1e-9));
+    expect(find.text('3/$total'), findsOneWidget);
+    expect(barOf(tester, Difficulty.easy), closeTo(3 / total, 1e-9));
     expect(barOf(tester, Difficulty.medium), 0);
     expect(barOf(tester, Difficulty.hard), 0);
+    expect(barOf(tester, Difficulty.superHard), 0);
+  });
+
+  testWidgets('el inicio muestra las cuatro tarjetas con completados/total', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final levels = await pumpApp(tester);
+
+    for (final entry in {
+      Difficulty.easy: 'Fácil',
+      Difficulty.medium: 'Medio',
+      Difficulty.hard: 'Difícil',
+      Difficulty.superHard: 'Súper difícil',
+    }.entries) {
+      final card = find.byKey(ValueKey('difficulty-${entry.key.name}'));
+      await tester.ensureVisible(card);
+      expect(find.descendant(of: card, matching: find.text(entry.value)), findsOneWidget);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text('0/${levels.levels[entry.key]!.length}'),
+        ),
+        findsOneWidget,
+      );
+    }
   });
 }
 

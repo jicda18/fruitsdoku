@@ -1,6 +1,6 @@
 # SPEC 07 — Niveles de 6×6 a 12×12, nivel «súper difícil» y selector con todos los niveles
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02, SPEC 04
 > **Fecha:** 2026-12-11
 > **Objetivo:** Generar de forma incremental, semilla a semilla, todos los tableros válidos de 6×6 a 12×12 que salgan, clasificarlos solo por puntuación en cuatro dificultades (fácil, medio, difícil y súper difícil) y mostrarlos todos, desbloqueados, en el selector de cada dificultad.
@@ -242,34 +242,34 @@ app/
 
 ## Criterios de aceptación
 
-- [ ] `pnpm build` termina sin errores de tipos.
-- [ ] `BoardFingerprint` (TypeScript) y `boardFingerprint` (Dart) dan la misma huella para los mismos tableros (hay un test de Dart con valores fijados).
-- [ ] `Classify` da `superHard` solo con puntuación ≥ `THRESHOLDS.superHard` y técnica 3. Sin técnica 3 da `medium`.
-- [ ] `SIZE_RANGES` y `Fits` ya no existen. Un 6×6 con puntuación de difícil sale en `hard.json`.
-- [ ] `pnpm generate --seed 1 --size 12` termina con código 0 y suma niveles a los archivos existentes sin tocar los que ya estaban (sus ids y su contenido no cambian).
-- [ ] Repetir `pnpm generate --seed 1 --size 8` con los mismos intentos no cambia los archivos.
-- [ ] Una semilla distinta para el mismo tamaño suma tableros nuevos.
-- [ ] Partiendo de archivos vacíos, ejecutar dos veces la misma secuencia de `generate` da archivos idénticos byte a byte.
-- [ ] Los cuatro archivos tienen `version: 2`, su `difficulty` y al menos un nivel de cada tamaño de 6 a 12 en conjunto.
-- [ ] Cada dificultad tiene como mínimo 50 niveles tras los niveles iniciales.
-- [ ] En cada archivo, `score` no decrece, los ids son huellas y no hay duplicados dentro ni entre archivos.
-- [ ] Todos los niveles `hard` y `superHard` tienen `maxTechnique === 3` según `LogicSolver`.
-- [ ] `pnpm verify-levels` sale con código 0 sobre los archivos versionados.
-- [ ] Si se cambia a mano el `score` de un nivel o se mueve un nivel a otro archivo, `pnpm verify-levels` sale con código 1 y nombra ese nivel.
-- [ ] `pnpm calibrate-levels` imprime percentiles, técnica 3 y adivinar para los tamaños de 6 a 12, y el reparto por dificultad.
-- [ ] El valor final de `THRESHOLDS.superHard` y la salida de calibración están anotados en las decisiones.
-- [ ] `app/assets/levels/*.json` son idénticos a `levels/*.json`.
-- [ ] `flutter analyze` no da avisos y `flutter test` pasa.
-- [ ] La app rechaza un archivo con `version: 1` con `LevelsFormatException` (hay un test).
-- [ ] El inicio muestra cuatro tarjetas: Fácil, Medio, Difícil y Súper difícil, con `completados / total`.
-- [ ] El selector de cada dificultad lista todos sus niveles, ninguno bloqueado, y se puede abrir cualquiera (hay un widget test).
-- [ ] Un tablero de 12×12 se dibuja sin desbordarse en 360 px de ancho (hay un widget test).
-- [ ] El tema claro y el oscuro tienen 12 colores de región distintos.
-- [ ] `flutter build apk` y `flutter build web` terminan con éxito.
+- [x] `pnpm build` termina sin errores de tipos.
+- [x] `BoardFingerprint` (TypeScript) y `boardFingerprint` (Dart) dan la misma huella para los mismos tableros (hay un test de Dart con valores fijados).
+- [x] `Classify` da `superHard` solo con puntuación ≥ `THRESHOLDS.superHard` y técnica 3. Sin técnica 3 da `medium`.
+- [x] `SIZE_RANGES` y `Fits` ya no existen. Un 6×6 con puntuación de difícil sale en `hard.json`.
+- [x] `pnpm generate --seed 1 --size 12` termina con código 0 y suma niveles a los archivos existentes sin tocar los que ya estaban (sus ids y su contenido no cambian).
+- [x] Repetir `pnpm generate --seed 1 --size 8` con los mismos intentos no cambia los archivos.
+- [x] Una semilla distinta para el mismo tamaño suma tableros nuevos.
+- [x] Partiendo de archivos vacíos, ejecutar dos veces la misma secuencia de `generate` da archivos idénticos byte a byte.
+- [x] Los cuatro archivos tienen `version: 2`, su `difficulty` y al menos un nivel de cada tamaño de 6 a 12 en conjunto.
+- [x] Cada dificultad tiene como mínimo 50 niveles tras los niveles iniciales.
+- [x] En cada archivo, `score` no decrece, los ids son huellas y no hay duplicados dentro ni entre archivos.
+- [x] Todos los niveles `hard` y `superHard` tienen `maxTechnique === 3` según `LogicSolver`.
+- [x] `pnpm verify-levels` sale con código 0 sobre los archivos versionados.
+- [x] Si se cambia a mano el `score` de un nivel o se mueve un nivel a otro archivo, `pnpm verify-levels` sale con código 1 y nombra ese nivel.
+- [x] `pnpm calibrate-levels` imprime percentiles, técnica 3 y adivinar para los tamaños de 6 a 12, y el reparto por dificultad.
+- [x] El valor final de `THRESHOLDS.superHard` y la salida de calibración están anotados en las decisiones.
+- [x] `app/assets/levels/*.json` son idénticos a `levels/*.json`.
+- [x] `flutter analyze` no da avisos y `flutter test` pasa.
+- [x] La app rechaza un archivo con `version: 1` con `LevelsFormatException` (hay un test).
+- [x] El inicio muestra cuatro tarjetas: Fácil, Medio, Difícil y Súper difícil, con `completados / total`.
+- [x] El selector de cada dificultad lista todos sus niveles, ninguno bloqueado, y se puede abrir cualquiera (hay un widget test).
+- [x] Un tablero de 12×12 se dibuja sin desbordarse en 360 px de ancho (hay un widget test).
+- [x] El tema claro y el oscuro tienen 12 colores de región distintos.
+- [x] `flutter build apk` y `flutter build web` terminan con éxito.
 - [ ] En Chrome y en Android, la app arranca y abre el selector con los cuatro archivos en un tiempo aceptable para el usuario (comprobación humana, con la medición anotada).
-- [ ] `src/common/FindSolutions.ts`, `ValidateBoard.ts`, `CountSolutions.ts`, `src/generator/MakeUnique.ts` y `LogicSolver.ts` no tienen cambios.
-- [ ] Los comentarios del código nuevo están en español.
-- [ ] `CLAUDE.md` refleja los comandos, los archivos y la clasificación nuevos, y ya no menciona `pool.json` ni `SIZE_RANGES`.
+- [x] `src/common/FindSolutions.ts`, `ValidateBoard.ts`, `CountSolutions.ts`, `src/generator/MakeUnique.ts` y `LogicSolver.ts` no tienen cambios.
+- [x] Los comentarios del código nuevo están en español.
+- [x] `CLAUDE.md` refleja los comandos, los archivos y la clasificación nuevos, y ya no menciona `pool.json` ni `SIZE_RANGES`.
 
 ## Decisiones
 
@@ -280,6 +280,25 @@ app/
 - **Sí:** mantener la exigencia de técnica 3 para difícil y súper difícil. Un tablero mecánico con muchos pasos no es difícil de razonar.
 - **Sí:** súper difícil por umbral de puntuación, fijado con calibración medida. Decisión del usuario.
 - **No:** exigir un número mínimo de técnicas duras para súper difícil, ni admitir tableros que necesitan adivinar. Mantiene la regla «se resuelve sin adivinar».
+- **Sí:** `THRESHOLDS.superHard` = 65, fijado con `pnpm calibrate-levels --samples 100` (semilla 1). Está en torno al p90 de 10×10 a 12×12 (57, 60 y 65) y por encima del p98 de 6×6 y 7×7, así que súper difícil es poco frecuente en tableros pequeños y más común en los grandes (0–11 % según el tamaño). Salida:
+
+```text
+Semilla 1, 100 tableros resueltos por tamaño
+Pesos {"single":1,"confinement":2,"group2":4,"contradiction":5,"groupN":7}
+Umbrales actuales {"medium":15,"hard":35,"superHard":65}
+
+     tamaño        p10        p25        p50        p75        p90        p98  técnica 3   adivinar   intentos  reparados       easy     medium       hard  superHard
+        6×6          8         12         19         31         37         45     72.0 %      2.9 %        176        103     32.0 %     49.0 %     19.0 %      0.0 %
+        7×7          9         13         21         34         46         62     72.0 %      6.5 %        253        107     26.0 %     51.0 %     22.0 %      1.0 %
+        8×8         10         17         26         40         60         64     77.0 %      2.0 %        350        102     20.0 %     49.0 %     29.0 %      2.0 %
+        9×9         13         17         30         40         50         58     79.0 %      9.9 %        673        111     12.0 %     52.0 %     36.0 %      0.0 %
+      10×10         14         22         31         49         57         69     83.0 %      9.9 %       1100        111     10.0 %     47.0 %     37.0 %      6.0 %
+      11×11         15         21         31         45         60         73     83.0 %      9.1 %       2008        110      4.0 %     50.0 %     40.0 %      6.0 %
+      12×12         22         27         38         49         65         78     89.0 %     10.7 %       3629        112      1.0 %     45.0 %     43.0 %     11.0 %
+```
+
+- **Medición de arranque (paso 9):** los niveles iniciales son 31 432 (fácil 8 918, medio 14 733, difícil 7 215, súper difícil 566), unos 6 MB de JSON en total. Leer y decodificar los cuatro archivos con `JSON.parse` en Node tarda unos 40 ms. `flutter build web` y `flutter build apk` terminan bien (el APK pesa 49,9 MB). El tiempo real de arranque en Chrome y en un móvil Android queda para la comprobación humana.
+
 - **Sí:** descartar sin guardar los tableros que necesitan adivinar o no se pueden reparar. Sin `pool.json`: ya no hay «sobrantes», todo lo válido entra.
 - **Sí:** tamaño máximo 12×12. Decisión del usuario.
 - **Sí:** id igual a la huella del tablero. Decisión del usuario. Es estable al sumar niveles y no necesita contador. Con 32 bits hay colisión probable solo a decenas de miles de niveles; si ocurre se descarta el segundo tablero.
