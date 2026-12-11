@@ -12,6 +12,7 @@ Package manager is **pnpm** (pinned via `devEngines` in `package.json`).
 - `pnpm generate [--seed N] [--max-attempts M]`: generate 30 unique-solution levels per difficulty (easy, medium, hard) with a seeded PRNG and write `levels/levels.json`. Defaults: seed 1, 200000 attempts. Exits 1 without writing if a difficulty cannot be filled. Same seed → byte-identical file.
 - `pnpm verify-levels`: check `levels/levels.json` (well-formed boards, unique solution matching `FindSolutions`, `LogicSolver` technique matching the difficulty, steps, ordering, ids, no duplicates). Lists failures and exits 1 if any.
 - `pnpm sync-levels`: copy `levels/levels.json` to `app/assets/levels.json` (the Flutter app's asset; the copy is committed). Run it after every `pnpm generate`.
+- `pnpm render-icons`: render the brand SVGs in `app/assets/branding/` (`icon`, `icon_foreground`, `splash`) to PNG with `@resvg/resvg-js`. The PNGs are committed. Run it after changing the brand art, then regenerate the native icon and splash (see below).
 
 The TypeScript code has no test runner, linter or formatter set up. `src/main.ts` is a scratch entry point: edit the hard-coded board there to try the functions.
 
@@ -23,6 +24,7 @@ Run these from `app/`:
 - `flutter test`: unit tests of the logic and widget tests in `app/test/`.
 - `flutter analyze`: static analysis with `flutter_lints`.
 - `flutter build apk` / `flutter build web` / `flutter build ios --no-codesign` (macOS only).
+- `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create`: regenerate the launcher icon and the splash for Android, iOS and Web from `app/assets/branding/*.png`, using `flutter_launcher_icons.yaml` and `flutter_native_splash.yaml`. The generated native files are committed. `flutter_launcher_icons` wrongly changes `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` in `ios/Runner.xcodeproj/project.pbxproj`: discard that change with `git checkout -- ios/Runner.xcodeproj/project.pbxproj`.
 
 ## What it is
 
@@ -44,9 +46,10 @@ The Flutter app (Android, iOS, Web; id `dev.cruxys.fruitsdoku`) is 100 % local a
 
 - `lib/models/`: `level.dart` (`Difficulty`, `Level`, `LevelsFile` parsing; it rejects any `version` other than 1) and `progress.dart` (saved progress and its JSON).
 - `lib/logic/`: `board_rules.dart` (`CellMark`, tap cycle empty → cross → avocado, `conflicts`, `isSolved` by rules), `fingerprint.dart` (FNV-1a of the board, written by hand so it is stable on Web) and `unlock.dart` (level status and sequential unlock per difficulty).
-- `lib/services/`: `levels_repository.dart` (loads the asset) and `progress_store.dart` (`shared_preferences` key `fruitsdoku.progress.v1`).
-- `lib/state/`: `progress_controller.dart` (global progress, saved after every change) and `game_controller.dart` (the game in progress).
-- `lib/screens/`: home → level list → game. `lib/widgets/board_view.dart`: the board.
+- `lib/services/`: `levels_repository.dart` (loads the asset), `progress_store.dart` (`shared_preferences` key `fruitsdoku.progress.v1`) and `theme_store.dart` (key `fruitsdoku.theme.v1`, `"system"` | `"light"` | `"dark"`; an unknown value means `system`).
+- `lib/state/`: `progress_controller.dart` (global progress, saved after every change), `game_controller.dart` (the game in progress) and `theme_controller.dart` (theme preference; the home AppBar button cycles system → light → dark).
+- `lib/theme/`: `app_theme.dart` (light and dark `ThemeData`; titles in Baloo 2, body text in Nunito, both bundled in `assets/fonts/` with their OFL licences), `palette.dart` (region colors for light and dark, difficulty colors, conflict red) and `motion.dart` (`reduceMotion` / `motionDuration`: every animation honours `MediaQuery.disableAnimations`).
+- `lib/screens/`: home → level list → game. `lib/widgets/board_view.dart`: the board (rounded cells with a gap, conflict badge, sad avocado `assets/avocado_sad.svg`). `lib/widgets/victory_overlay.dart`: the win celebration (chain bounce and `confetti`; the dialog appears `victoryDialogDelay` = 1200 ms later). Widget tests that win a level must `pump(victoryDialogDelay)` before looking for the dialog.
 - Saved progress entries carry the board's fingerprint. Entries whose fingerprint no longer matches are dropped on load, so regenerating the levels only resets the levels that changed.
 
 ## Conventions
