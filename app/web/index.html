@@ -108,6 +108,21 @@
           }
     }
   </style>
+  <!-- Propio de Fruitsdoku (no lo genera flutter_native_splash): el aguacate
+       del splash salta mientras arranca la app, igual que la pantalla de carga
+       de Flutter. flutter_native_splash:create lo conserva al regenerar. -->
+  <style id="fruitsdoku-splash-motion">
+    @keyframes fruitsdoku-hop {
+      from { transform: translate(-50%, -50%); }
+      to { transform: translate(-50%, calc(-50% - 26px)); }
+    }
+    #splash img {
+      animation: fruitsdoku-hop 0.55s ease-out infinite alternate;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #splash img { animation: none; }
+    }
+  </style>
   <script id="splash-screen-script">
     function removeSplashFromWeb() {
       document.getElementById("splash")?.remove();
