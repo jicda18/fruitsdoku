@@ -156,33 +156,33 @@ src/generator/sync-levels.ts   # copia levels/levels.json a app/assets/
 
 ## Criterios de aceptación
 
-- [ ] `flutter analyze` en `app/` no da errores ni avisos.
-- [ ] `flutter test` en `app/` pasa todos los tests.
-- [ ] `flutter build apk` termina con éxito.
-- [ ] `flutter build web` termina con éxito.
+- [x] `flutter analyze` en `app/` no da errores ni avisos.
+- [x] `flutter test` en `app/` pasa todos los tests.
+- [x] `flutter build apk` termina con éxito.
+- [x] `flutter build web` termina con éxito.
 - [ ] `flutter build ios --no-codesign` termina con éxito en macOS (comprobación humana: no se puede hacer desde Windows).
-- [ ] `pnpm sync-levels` deja `app/assets/levels.json` idéntico byte a byte a `levels/levels.json`.
-- [ ] Hay un test que carga el asset real y comprueba 30 niveles en `easy`, `medium` y `hard`.
-- [ ] Hay tests de `conflicts` que cubren fila, columna, región y diagonal por separado.
-- [ ] Hay un test que comprueba que la `solution` de al menos un nivel de cada dificultad da `isSolved == true`.
-- [ ] Hay un test que comprueba que una entrada de progreso con `fp` distinto se descarta al cargar.
-- [ ] Hay un test que comprueba que un valor corrupto en `fruitsdoku.progress.v1` da el progreso vacío sin excepción.
-- [ ] Tocar una celda recorre vacía → X → aguacate → vacía.
-- [ ] Dos aguacates en la misma fila, columna o región, o tocándose en diagonal, se ven resaltados en rojo. Al quitar uno, el resaltado desaparece.
-- [ ] Colocar N aguacates sin conflictos muestra el diálogo «¡Nivel completado!».
-- [ ] «Siguiente» en el diálogo abre el siguiente nivel de la misma dificultad.
-- [ ] En el último nivel de una dificultad, el diálogo no muestra «Siguiente».
-- [ ] Con el progreso vacío, solo el nivel 1 de cada dificultad se puede abrir.
-- [ ] Completar el nivel n desbloquea el nivel n+1 de la misma dificultad.
-- [ ] El contador `x/30` del inicio coincide con los niveles completados.
-- [ ] Salir de un nivel a medias y volver a entrar restaura las X y los aguacates.
+- [x] `pnpm sync-levels` deja `app/assets/levels.json` idéntico byte a byte a `levels/levels.json`.
+- [x] Hay un test que carga el asset real y comprueba 30 niveles en `easy`, `medium` y `hard`.
+- [x] Hay tests de `conflicts` que cubren fila, columna, región y diagonal por separado.
+- [x] Hay un test que comprueba que la `solution` de al menos un nivel de cada dificultad da `isSolved == true`.
+- [x] Hay un test que comprueba que una entrada de progreso con `fp` distinto se descarta al cargar.
+- [x] Hay un test que comprueba que un valor corrupto en `fruitsdoku.progress.v1` da el progreso vacío sin excepción.
+- [x] Tocar una celda recorre vacía → X → aguacate → vacía.
+- [x] Dos aguacates en la misma fila, columna o región, o tocándose en diagonal, se ven resaltados en rojo. Al quitar uno, el resaltado desaparece.
+- [x] Colocar N aguacates sin conflictos muestra el diálogo «¡Nivel completado!».
+- [x] «Siguiente» en el diálogo abre el siguiente nivel de la misma dificultad.
+- [x] En el último nivel de una dificultad, el diálogo no muestra «Siguiente».
+- [x] Con el progreso vacío, solo el nivel 1 de cada dificultad se puede abrir.
+- [x] Completar el nivel n desbloquea el nivel n+1 de la misma dificultad.
+- [x] El contador `x/30` del inicio coincide con los niveles completados.
+- [x] Salir de un nivel a medias y volver a entrar restaura las X y los aguacates.
 - [ ] Cerrar la app (o recargar la pestaña en Web) conserva los completados y las partidas en curso.
-- [ ] El botón de reiniciar vacía el tablero, y el estado vacío persiste tras salir y volver.
+- [x] El botón de reiniciar vacía el tablero, y el estado vacío persiste tras salir y volver.
 - [ ] La app funciona sin conexión a red (verificado en modo avión en Android).
 - [ ] La app se ve y se juega en un emulador de Android y en Chrome (comprobación humana).
-- [ ] `src/common/` y `src/generator/` de SPEC 01 no cambian, salvo el nuevo `sync-levels.ts`.
-- [ ] Los comentarios del código nuevo están en español.
-- [ ] `CLAUDE.md` documenta `pnpm sync-levels` y los comandos de la app.
+- [x] `src/common/` y `src/generator/` de SPEC 01 no cambian, salvo el nuevo `sync-levels.ts`.
+- [x] Los comentarios del código nuevo están en español.
+- [x] `CLAUDE.md` documenta `pnpm sync-levels` y los comandos de la app.
 
 ## Decisiones
 
