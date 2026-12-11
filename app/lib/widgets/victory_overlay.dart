@@ -85,17 +85,43 @@ class _VictoryOverlayState extends State<VictoryOverlay> with SingleTickerProvid
         clipBehavior: Clip.none,
         children: [
           widget.child,
-          if (_confettiVisible)
-            ConfettiWidget(
-              confettiController: _confetti,
-              blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
-              emissionFrequency: 0.08,
-              numberOfParticles: 18,
-              gravity: 0.25,
-              colors: [...difficultyColors.values, ...regionColorsLight.take(4)],
+          if (_confettiVisible) ...[
+            // Ráfaga central en todas direcciones.
+            _cannon(
+              alignment: Alignment.center,
+              directionality: BlastDirectionality.explosive,
+              particles: 30,
+              frequency: 0.12,
             ),
+            // Dos cañones en las esquinas superiores, hacia el centro.
+            _cannon(alignment: Alignment.topLeft, direction: math.pi / 4),
+            _cannon(alignment: Alignment.topRight, direction: 3 * math.pi / 4),
+          ],
         ],
+      ),
+    );
+  }
+
+  Widget _cannon({
+    required Alignment alignment,
+    BlastDirectionality directionality = BlastDirectionality.directional,
+    double direction = 0,
+    int particles = 15,
+    double frequency = 0.15,
+  }) {
+    return Align(
+      alignment: alignment,
+      child: ConfettiWidget(
+        confettiController: _confetti,
+        blastDirectionality: directionality,
+        blastDirection: direction,
+        shouldLoop: false,
+        emissionFrequency: frequency,
+        numberOfParticles: particles,
+        maxBlastForce: 40,
+        minBlastForce: 12,
+        gravity: 0.25,
+        colors: _confettiColors,
       ),
     );
   }
@@ -109,3 +135,6 @@ class _VictoryScope extends InheritedWidget {
   @override
   bool updateShouldNotify(_VictoryScope old) => animation != old.animation;
 }
+
+// Colores del confeti: los de las dificultades y algunos de las regiones.
+final _confettiColors = [...difficultyColors.values, ...regionColorsLight.take(6)];

@@ -171,7 +171,8 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('¡Nivel completado!'), findsNothing);
-    expect(find.byType(ConfettiWidget), findsOneWidget);
+    // Ráfaga central y dos cañones en las esquinas.
+    expect(find.byType(ConfettiWidget), findsNWidgets(3));
 
     await tester.pump(victoryDialogDelay);
     await tester.pumpAndSettle();
