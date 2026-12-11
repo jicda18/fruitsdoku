@@ -9,6 +9,7 @@
     "start": "node dist/main.js",
     "generate": "tsx src/generator/generate.ts",
     "verify-levels": "tsx src/generator/verify.ts",
+    "calibrate-levels": "tsx src/generator/calibrate.ts",
     "sync-levels": "tsx src/generator/sync-levels.ts",
     "render-icons": "tsx src/branding/render-icons.ts"
   },

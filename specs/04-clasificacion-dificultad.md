@@ -271,7 +271,22 @@ interface PoolFile {
 - **Sí:** orden por `score` ascendente dentro de cada dificultad. La curva sube de forma continua.
 - **Sí:** se acepta que regenerar resetee el progreso de los niveles que cambian. Es el comportamiento del fingerprint de SPEC 02, y no se migra nada.
 - **Sí:** límite de 30 minutos para `pnpm generate`. Se ejecuta pocas veces y la reparación de 9×9 y 10×10 es cara.
-- **Pendiente del paso 5:** los valores finales de `WEIGHTS` y `THRESHOLDS`, y el de `--max-attempts` si cambia. Se anotan aquí con la salida de `calibrate-levels` que los justifica.
+- **Sí (paso 5):** `WEIGHTS` se queda con los pesos iniciales (`single` 1, `confinement` 2, `group2` 4, `contradiction` 5, `groupN` 7) y `THRESHOLDS` queda en `medium: 15` y `hard: 35`. `--max-attempts` sigue en 200000. Salida de `pnpm calibrate-levels` (semilla 1, 500 tableros resueltos por tamaño) que lo justifica:
+
+  ```
+       tamaño        p10        p25        p50        p75        p90  técnica 3   adivinar   intentos  reparados
+          6×6          8         11         19         31         43     70.4 %      2.0 %        835        510
+          7×7          9         13         22         33         45     70.6 %      4.6 %       1195        524
+          8×8         10         16         26         37         50     77.8 %      4.9 %       1940        526
+          9×9         13         19         29         42         55     78.0 %      8.8 %       3084        548
+        10×10         16         21         30         42         56     82.2 %      6.0 %       5314        532
+  ```
+
+  - La puntuación apenas depende del tamaño, así que los umbrales no separan tamaños: los rangos de `SIZE_RANGES` lo hacen. Los umbrales separan franjas de razonamiento.
+  - `medium: 15` deja por debajo entre el 25 % y el 50 % de los 6×6 y 7×7: sobran fáciles.
+  - `hard: 35` queda cerca del p75 de 9×9 y 10×10. «Difícil» es el cuarto más exigente, y el 9×9 se reparte entre medio (de 15 a 34) y difícil (35 o más).
+  - Con 200000 intentos (40000 por tamaño) y unos 500 resueltos cada 5300 intentos de 10×10, hay cientos de candidatos por cada hueco. No hace falta subir `--max-attempts`.
+  - Observación: `MakeUnique` repara solo en torno al 10 % de los 10×10 (en lugar de «la mayoría» que esperaba la prueba manual del paso 4). Unas veces ninguna ficha de la alternativa admite el cambio, y otras se agotan las 200 iteraciones. Basta para llenar las dificultades, así que se mantiene el algoritmo de la spec.
 
 ## Riesgos
 

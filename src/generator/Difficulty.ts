@@ -16,8 +16,9 @@ export const WEIGHTS: Record<TechniqueName, number> = {
   groupN: 7,
 };
 
-// Puntuación mínima de medio y de difícil (provisionales hasta la calibración).
-export const THRESHOLDS = { medium: 10, hard: 20 };
+// Puntuación mínima de medio y de difícil, fijadas con `pnpm calibrate-levels`
+// (ver las decisiones de specs/04-clasificacion-dificultad.md).
+export const THRESHOLDS = { medium: 15, hard: 35 };
 
 // Tamaños admitidos en cada dificultad, ambos incluidos.
 export const SIZE_RANGES: Record<Difficulty, [number, number]> = {
