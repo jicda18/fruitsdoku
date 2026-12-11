@@ -19,12 +19,15 @@ Todo el trabajo va en una sola spec por decisión del usuario, aunque el icono y
 
 - Un tema propio claro y oscuro en `lib/theme/`, con fondo cálido, esquinas redondeadas y colores frutales.
 - Las fuentes Baloo 2 (títulos) y Nunito (todo lo demás), incluidas como assets con su licencia OFL.
-- Un modo oscuro que sigue al sistema por defecto, con un botón en el AppBar del inicio que rota sistema → claro → oscuro. La elección se guarda en `shared_preferences`.
+- Un modo oscuro que sigue al sistema por defecto, con un botón en el AppBar de todas las pantallas que rota sistema → claro → oscuro. La elección se guarda en `shared_preferences`.
 - Dos paletas de 10 colores de región, una para claro y otra para oscuro, y un color por dificultad.
 - El tablero con celdas separadas por un hueco y con las esquinas redondeadas. Las regiones se distinguen solo por el color.
 - El nuevo aspecto del conflicto: borde rojo, tinte rojo, sacudida al entrar en conflicto, aguacate triste y una X roja pequeña en la esquina superior derecha.
 - La animación al colocar un aguacate y las transiciones suaves de color.
-- El inicio: una cabecera con el aguacate y el título, y 3 tarjetas de color con `x/30` y una barra de progreso.
+- Una barra común en todas las pantallas con el aguacate y «Fruitsdoku», el contexto debajo («Fácil», «Fácil · Nivel 2») y el botón de tema.
+- Una pantalla de carga con el aguacate saltando en bucle sobre su sombra.
+- Quitar el banner de debug.
+- El inicio: una cabecera con el aguacate grande y el lema, y 3 tarjetas de color con `x/30` y una barra de progreso.
 - La lista de niveles: fichas en el tono de su dificultad, un aguacate pequeño en los completados y una entrada escalonada.
 - La victoria: los aguacates rebotan en cadena con confeti (paquete `confetti`) y unos 1,2 s después entra el diálogo con escala.
 - Se respeta «reducir movimiento» (`MediaQuery.disableAnimations`).
@@ -68,7 +71,7 @@ ThemeData buildDarkTheme();
 
 // lib/theme/palette.dart
 const regionColorsLight = <Color>[/* 10 colores frutales, saturación media */];
-const regionColorsDark  = <Color>[/* 10 colores equivalentes, más oscuros y apagados */];
+const regionColorsDark  = <Color>[/* 10 colores equivalentes, de luminosidad media y más saturados */];
 const difficultyColors  = {
   Difficulty.easy: /* verde */,
   Difficulty.medium: /* naranja */,
@@ -86,7 +89,7 @@ List<Color> regionColorsFor(Brightness b);
 
 - El hueco entre celdas es de 3 px si `size ≤ 8` y de 2 px si `size` es 9 o 10.
 - El radio de cada celda es el 18 % de su lado.
-- El tablero va dentro de un contenedor redondeado (radio 16) con el color de superficie del tema. Su padding es igual al hueco.
+- El tablero no tiene fondo propio: entre las celdas se ve el fondo de la pantalla. Su padding es igual al hueco.
 - Se mantiene el lado máximo de 600 px.
 - La X normal sigue siendo un icono neutro (gris en claro, gris claro en oscuro).
 
@@ -109,10 +112,11 @@ List<Color> regionColorsFor(Brightness b);
 | Confeti                         | 2 s, una sola ráfaga  | Sin confeti                |
 | Retardo del diálogo de victoria | 1200 ms               | El diálogo sale en el acto |
 | Entrada del diálogo (escala)    | 250 ms                | Sin animación              |
+| Salto del aguacate de carga     | 550 ms, en bucle      | Aguacate quieto            |
 
 ### Keys que se conservan
 
-Los widget tests de SPEC 02 dependen de estas keys, que no cambian: `cell-$i`, `cross-$i`, `avocado-$i`, `conflict-$i`, `restart`, `difficulty-<name>`, `count-<name>`, `level-<id>` y `status-<name>`. Se añaden `theme-toggle` y `conflict-badge-$i`.
+Los widget tests de SPEC 02 dependen de estas keys, que no cambian: `cell-$i`, `cross-$i`, `avocado-$i`, `conflict-$i`, `restart`, `difficulty-<name>`, `count-<name>`, `level-<id>` y `status-<name>`. Se añaden `theme-toggle`, `conflict-badge-$i`, `brand-title`, `brand-subtitle` y `loading-avocado`.
 
 ### Estructura de archivos
 
@@ -137,6 +141,9 @@ app/
   lib/services/theme_store.dart      # lee y escribe fruitsdoku.theme.v1
   lib/state/theme_controller.dart    # ChangeNotifier con la ThemePreference
   lib/widgets/victory_overlay.dart   # rebote en cadena y confeti
+  lib/widgets/brand_app_bar.dart     # barra común: aguacate, nombre, contexto y botón de tema
+  lib/widgets/theme_toggle.dart      # botón de tema
+  lib/widgets/loading_view.dart      # pantalla de carga con el aguacate saltando
 src/branding/render-icons.ts         # SVG → PNG con @resvg/resvg-js
 ```
 
@@ -156,6 +163,7 @@ src/branding/render-icons.ts         # SVG → PNG con @resvg/resvg-js
 9. **Arte de marca y script.** Crear `icon.svg`, `icon_foreground.svg` y `splash.svg` en `assets/branding/`. Crear `src/branding/render-icons.ts` y el script `"render-icons": "tsx src/branding/render-icons.ts"`, con `@resvg/resvg-js` como devDependency. El script genera `icon.png` (1024×1024), `icon_foreground.png` (1024×1024, con margen de zona segura) y `splash.png` (768×768). Ejecutarlo y versionar los PNG.
 10. **Icono y splash nativos.** Añadir `flutter_launcher_icons` y `flutter_native_splash` como dev_dependencies, con su configuración: icono adaptativo en Android con fondo verde, icono en iOS, favicon e iconos PWA en Web, y splash con fondo crema en claro y oscuro en oscuro. Ejecutar `dart run flutter_launcher_icons` y `dart run flutter_native_splash:create`, y versionar los archivos generados.
 11. **Plataformas y documentación.** Ejecutar `flutter analyze`, `flutter test`, `flutter build apk` y `flutter build web`. Revisar a mano en Android y Chrome, en claro y en oscuro. Añadir a `CLAUDE.md` `pnpm render-icons`, los comandos para regenerar el icono y el splash, la carpeta `lib/theme/` y la clave `fruitsdoku.theme.v1`.
+12. **Ajustes tras la revisión.** Subir el contraste de `regionColorsDark` y quitar el banner de debug. Llevar el botón de tema a las 3 pantallas (`lib/widgets/theme_toggle.dart`). Quitar el fondo del tablero. Crear `brand_app_bar.dart` y usarlo en todas las pantallas; la cabecera del inicio pierde el título grande para no repetirlo. Crear `loading_view.dart` y usarlo mientras carga la app. Tests: la marca y el botón de tema en las 3 pantallas; el aguacate de carga salta, y está quieto con «reducir movimiento».
 
 ## Criterios de aceptación
 
@@ -182,6 +190,12 @@ src/branding/render-icons.ts         # SVG → PNG con @resvg/resvg-js
 - [x] `pnpm render-icons` regenera los 3 PNG de `app/assets/branding/` sin errores.
 - [ ] La app se ve y se juega en un emulador de Android y en Chrome, en claro y en oscuro (comprobación humana).
 - [ ] Los textos se leen bien sobre todos los colores de región y de dificultad, en claro y en oscuro (comprobación humana).
+- [ ] Las regiones se distinguen bien entre sí y sobre el fondo en modo oscuro (comprobación humana).
+- [x] El aguacate y «Fruitsdoku» están en la barra del inicio, de la lista y del juego (hay un widget test).
+- [x] El botón de tema está en el inicio, la lista y el juego (hay un widget test).
+- [x] La pantalla de carga muestra el aguacate saltando, y quieto con «reducir movimiento» (hay widget tests).
+- [x] La app no muestra el banner de debug.
+- [x] El tablero no tiene fondo propio: entre las celdas se ve el fondo de la pantalla.
 - [x] `lib/logic/`, `lib/models/`, `src/common/`, `src/generator/` y `levels/levels.json` no cambian.
 - [x] La clave `fruitsdoku.progress.v1` y su formato no cambian: el progreso de antes de esta spec se conserva.
 - [x] Los comentarios del código nuevo están en español.
@@ -196,7 +210,13 @@ src/branding/render-icons.ts         # SVG → PNG con @resvg/resvg-js
 - **No:** el paquete `google_fonts`. Descarga las fuentes en runtime por defecto, y la app es 100 % local.
 - **Sí:** las regiones se distinguen solo por el color, con un hueco entre celdas y esquinas redondeadas, por preferencia del usuario.
 - **No:** bordes gruesos entre regiones ni patrones. El riesgo de daltonismo de SPEC 02 sigue abierto.
-- **Sí:** el modo oscuro sigue al sistema, con un interruptor en el AppBar del inicio que rota sistema → claro → oscuro.
+- **Sí:** el modo oscuro sigue al sistema, con un interruptor en el AppBar de todas las pantallas que rota sistema → claro → oscuro. Al principio iba solo en el inicio; tras la revisión se llevó a todas.
+- **Sí:** una barra común con el aguacate y el nombre en todas las pantallas, con el contexto debajo. El inicio conserva el aguacate grande y el lema, pero no repite el nombre.
+- **Sí:** el tablero sin fondo propio, por preferencia del usuario tras la revisión.
+- **No:** el contenedor con color de superficie detrás del tablero.
+- **Sí:** una paleta oscura de luminosidad media y más saturada. La primera versión, más apagada, tenía poco contraste.
+- **Sí:** la pantalla de carga de Flutter muestra el aguacate saltando.
+- **No:** animar el splash nativo. Es una imagen estática de cada plataforma.
 - **Sí:** la clave aparte `fruitsdoku.theme.v1`. No mezcla preferencias con progreso, y el progreso no necesita migrar.
 - **No:** guardar el tema dentro de `fruitsdoku.progress.v1`.
 - **No:** una pantalla de ajustes. Un único ajuste no la justifica.
