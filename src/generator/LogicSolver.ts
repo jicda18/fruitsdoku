@@ -3,10 +3,32 @@
 
 export type Technique = 1 | 2 | 3;
 
+// Nombre de cada técnica para contar sus aplicaciones. `group` se divide según k:
+// `group2` para k = 2 y `groupN` para k ≥ 3.
+export type TechniqueName = "single" | "confinement" | "group2" | "groupN" | "contradiction";
+
+export const TECHNIQUE_NAMES: readonly TechniqueName[] = [
+  "single",
+  "confinement",
+  "group2",
+  "groupN",
+  "contradiction",
+];
+
+// Contador de aplicaciones a cero.
+const emptyUses = (): Record<TechniqueName, number> => ({
+  single: 0,
+  confinement: 0,
+  group2: 0,
+  groupN: 0,
+  contradiction: 0,
+});
+
 export interface LogicResult {
   solved: boolean; // false: hace falta adivinar, el tablero se descarta
   maxTechnique: Technique;
   steps: number; // aplicaciones de técnicas que colocaron una ficha o eliminaron algún candidato
+  uses: Record<TechniqueName, number>; // aplicaciones de cada técnica; su suma es steps
   solution: number[]; // solo si solved; columna por fila
 }
 
@@ -17,7 +39,13 @@ const BLOCKED = 2;
 
 export const LogicSolver = (board: number[]): LogicResult => {
   const size = Math.sqrt(board.length);
-  const unsolved: LogicResult = { solved: false, maxTechnique: 1, steps: 0, solution: [] };
+  const unsolved: LogicResult = {
+    solved: false,
+    maxTechnique: 1,
+    steps: 0,
+    uses: emptyUses(),
+    solution: [],
+  };
 
   if (!Number.isInteger(size) || size === 0) {
     return unsolved;
@@ -237,7 +265,8 @@ export const LogicSolver = (board: number[]): LogicResult => {
 
   // Técnica 3 — group: k regiones (2 ≤ k < N) cuyos candidatos caben en exactamente
   // k filas o k columnas, y a la inversa, k filas o columnas que caben en k regiones.
-  const group = (): boolean => {
+  // Devuelve el k que aplicó, o 0 si no hubo cambios.
+  const group = (): number => {
     for (let k = 2; k < size; k++) {
       if (
         groupBetween(k, REGION, regionOf, ROW, rowOf) ||
@@ -245,10 +274,10 @@ export const LogicSolver = (board: number[]): LogicResult => {
         groupBetween(k, ROW, rowOf, REGION, regionOf) ||
         groupBetween(k, COL, colOf, REGION, regionOf)
       ) {
-        return true;
+        return k;
       }
     }
-    return false;
+    return 0;
   };
 
   // Técnica 3 — contradiction: si colocar una ficha en un candidato dejaría sin
@@ -283,11 +312,18 @@ export const LogicSolver = (board: number[]): LogicResult => {
   };
 
   // Técnicas por nivel; en cada paso se aplica la de menor nivel que produzca cambios.
-  const techniques: [Technique, () => boolean][] = [
-    [1, single],
-    [2, confinement],
-    [3, group],
-    [3, contradiction],
+  // Cada una devuelve el nombre con el que se cuenta su aplicación, o null si no cambió nada.
+  const techniques: [Technique, () => TechniqueName | null][] = [
+    [1, () => (single() ? "single" : null)],
+    [2, () => (confinement() ? "confinement" : null)],
+    [
+      3,
+      () => {
+        const k = group();
+        return k === 0 ? null : k === 2 ? "group2" : "groupN";
+      },
+    ],
+    [3, () => (contradiction() ? "contradiction" : null)],
   ];
 
   // Alguna unidad sin ficha se ha quedado sin candidatos: el tablero no tiene solución.
@@ -302,16 +338,19 @@ export const LogicSolver = (board: number[]): LogicResult => {
 
   let steps = 0;
   let maxTechnique: Technique = 1;
+  const uses = emptyUses();
 
   while (placed < size) {
     if (isDead()) {
-      return { ...unsolved, maxTechnique, steps };
+      return { ...unsolved, maxTechnique, steps, uses };
     }
 
     let changed = false;
     for (const [level, apply] of techniques) {
-      if (apply()) {
+      const name = apply();
+      if (name !== null) {
         steps++;
+        uses[name]++;
         if (level > maxTechnique) {
           maxTechnique = level;
         }
@@ -322,7 +361,7 @@ export const LogicSolver = (board: number[]): LogicResult => {
 
     // Ninguna técnica avanza: haría falta adivinar.
     if (!changed) {
-      return { ...unsolved, maxTechnique, steps };
+      return { ...unsolved, maxTechnique, steps, uses };
     }
   }
 
@@ -334,5 +373,5 @@ export const LogicSolver = (board: number[]): LogicResult => {
     }
   }
 
-  return { solved: true, maxTechnique, steps, solution };
+  return { solved: true, maxTechnique, steps, uses, solution };
 };
