@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import 'screens/home_screen.dart';
 import 'services/levels_repository.dart';
 import 'services/progress_store.dart';
+import 'services/theme_store.dart';
 import 'state/progress_controller.dart';
+import 'state/theme_controller.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -12,27 +14,48 @@ void main() {
   runApp(FruitsdokuApp(levelsRepository: LevelsRepository(), progressStore: ProgressStore()));
 }
 
+final _lightTheme = buildLightTheme();
+final _darkTheme = buildDarkTheme();
+
 // Raíz de la app: carga los niveles y el progreso y muestra la pantalla de inicio.
 class FruitsdokuApp extends StatefulWidget {
-  const FruitsdokuApp({super.key, required this.levelsRepository, required this.progressStore});
+  FruitsdokuApp({
+    super.key,
+    required this.levelsRepository,
+    required this.progressStore,
+    ThemeStore? themeStore,
+  }) : themeStore = themeStore ?? ThemeStore();
 
   final LevelsRepository levelsRepository;
   final ProgressStore progressStore;
+  final ThemeStore themeStore;
 
   @override
   State<FruitsdokuApp> createState() => _FruitsdokuAppState();
 }
 
 class _FruitsdokuAppState extends State<FruitsdokuApp> {
+  late final ThemeController _theme = ThemeController(widget.themeStore);
   late final Future<ProgressController> _loading = _load();
 
   Future<ProgressController> _load() async {
+    await _theme.load();
     final levels = await widget.levelsRepository.load();
     return ProgressController.load(levels, widget.progressStore);
   }
 
   @override
+  void dispose() {
+    _theme.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return ChangeNotifierProvider.value(value: _theme, child: _loader());
+  }
+
+  Widget _loader() {
     return FutureBuilder<ProgressController>(
       future: _loading,
       builder: (context, snapshot) {
@@ -53,11 +76,14 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
     );
   }
 
-  Widget _app(Widget home) => MaterialApp(
-    title: 'Fruitsdoku',
-    theme: buildLightTheme(),
-    darkTheme: buildDarkTheme(),
-    themeMode: ThemeMode.system,
-    home: home,
+  Widget _app(Widget home) => ListenableBuilder(
+    listenable: _theme,
+    builder: (context, _) => MaterialApp(
+      title: 'Fruitsdoku',
+      theme: _lightTheme,
+      darkTheme: _darkTheme,
+      themeMode: _theme.themeMode,
+      home: home,
+    ),
   );
 }
