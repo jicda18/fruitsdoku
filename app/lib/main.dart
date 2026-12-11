@@ -5,12 +5,12 @@ import 'screens/home_screen.dart';
 import 'services/levels_repository.dart';
 import 'services/progress_store.dart';
 import 'state/progress_controller.dart';
+import 'theme/app_theme.dart';
 
 void main() {
+  registerFontLicenses();
   runApp(FruitsdokuApp(levelsRepository: LevelsRepository(), progressStore: ProgressStore()));
 }
-
-const _seedColor = Color(0xFF5B8C2A);
 
 // Raíz de la app: carga los niveles y el progreso y muestra la pantalla de inicio.
 class FruitsdokuApp extends StatefulWidget {
@@ -55,7 +55,9 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
 
   Widget _app(Widget home) => MaterialApp(
     title: 'Fruitsdoku',
-    theme: ThemeData(colorSchemeSeed: _seedColor),
+    theme: buildLightTheme(),
+    darkTheme: buildDarkTheme(),
+    themeMode: ThemeMode.system,
     home: home,
   );
 }

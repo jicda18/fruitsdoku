@@ -6,20 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../logic/board_rules.dart';
 import '../state/game_controller.dart';
-
-// Paleta fija de colores pastel, uno por id de región (N ≤ 10).
-const regionColors = <Color>[
-  Color(0xFFF4C7C3), // rosa
-  Color(0xFFFCE8B2), // amarillo
-  Color(0xFFB7E1CD), // verde menta
-  Color(0xFFC6DAFC), // azul
-  Color(0xFFE1C6F0), // lila
-  Color(0xFFFFD8A8), // melocotón
-  Color(0xFFCFE8A9), // lima
-  Color(0xFFB2EBF2), // turquesa
-  Color(0xFFE0D3C3), // arena
-  Color(0xFFD7D7E8), // gris lavanda
-];
+import '../theme/palette.dart';
 
 const _conflictColor = Color(0xFFE53935);
 const _maxBoardSide = 600.0;
@@ -59,7 +46,7 @@ class BoardView extends StatelessWidget {
                         _Cell(
                           index: row * level.size + col,
                           side: cellSide - 4 / level.size,
-                          color: regionColors[level.board[row * level.size + col]],
+                          color: regionColorsLight[level.board[row * level.size + col]],
                           mark: cells[row * level.size + col],
                           conflict: conflicts.contains(row * level.size + col),
                           onTap: enabled ? () => game.tap(row * level.size + col) : null,
