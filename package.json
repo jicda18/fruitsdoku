@@ -8,7 +8,8 @@
     "build": "tsc",
     "start": "node dist/main.js",
     "generate": "tsx src/generator/generate.ts",
-    "verify-levels": "tsx src/generator/verify.ts"
+    "verify-levels": "tsx src/generator/verify.ts",
+    "sync-levels": "tsx src/generator/sync-levels.ts"
   },
   "keywords": [],
   "author": "",
