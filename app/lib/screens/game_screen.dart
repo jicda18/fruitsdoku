@@ -93,6 +93,12 @@ class _GameScreenState extends State<GameScreen> {
     ];
     if (changed.length != 1) return;
     final index = changed.single;
+    // La fanfarria sustituye al efecto de la celda que gana.
+    if (_game.solved) {
+      _audio.play(Sfx.victory, haptic: Haptic.heavy);
+      _audio.duckForVictory();
+      return;
+    }
     switch (after[index]) {
       case CellMark.cross:
         _audio.play(Sfx.cross);

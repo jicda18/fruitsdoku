@@ -22,6 +22,9 @@ class AudioController extends ChangeNotifier with WidgetsBindingObserver {
   // Escrituras encadenadas para que, con toques rápidos, gane la última.
   Future<void> _saving = Future.value();
 
+  // Devuelve la música a su volumen tras la fanfarria de victoria.
+  Timer? _duckTimer;
+
   bool get sfxOn => _prefs.sfx;
   bool get musicOn => _prefs.music;
 
@@ -56,6 +59,24 @@ class AudioController extends ChangeNotifier with WidgetsBindingObserver {
     if (!sfxOn) return;
     unawaited(engine.playSfx(sfx));
     if (haptic != null) unawaited(engine.haptic(haptic));
+  }
+
+  // Baja la música mientras suena la fanfarria y la sube tras duckDuration.
+  // Sin efectos no hay fanfarria, así que no hace nada.
+  void duckForVictory() {
+    if (!sfxOn) return;
+    _duckTimer?.cancel();
+    unawaited(engine.setMusicVolume(duckedVolume));
+    _duckTimer = Timer(duckDuration, () {
+      _duckTimer = null;
+      unawaited(engine.setMusicVolume(musicVolume));
+    });
+  }
+
+  @override
+  void dispose() {
+    _duckTimer?.cancel();
+    super.dispose();
   }
 
   void _update(AudioPrefs prefs) {

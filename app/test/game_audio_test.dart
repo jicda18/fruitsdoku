@@ -3,6 +3,7 @@ import 'package:fruitsdoku/models/level.dart';
 import 'package:fruitsdoku/screens/game_screen.dart';
 import 'package:fruitsdoku/services/audio_engine.dart';
 import 'package:fruitsdoku/services/audio_prefs_store.dart';
+import 'package:fruitsdoku/state/audio_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -84,5 +85,32 @@ void main() {
     expect(find.text('¡Nivel completado!'), findsOneWidget);
     expect(audio.sfx, isEmpty);
     expect(audio.haptics, isEmpty);
+  });
+
+  testWidgets('al ganar suena victory con vibración heavy y la música baja y vuelve', (
+    tester,
+  ) async {
+    await openEasy1(tester);
+    expect(audio.musicVolume, AudioController.musicVolume);
+    final cells = [
+      for (var row = 0; row < easy1.size; row++) row * easy1.size + easy1.solution[row],
+    ];
+    for (final index in cells.take(cells.length - 1)) {
+      await _tapCell(tester, index);
+      await _tapCell(tester, index);
+    }
+    audio.clear();
+    await _tapCell(tester, cells.last);
+    await _tapCell(tester, cells.last);
+    // La celda que gana no suena place: suena la fanfarria.
+    expect(audio.sfx, [Sfx.cross, Sfx.victory]);
+    expect(audio.haptics, [Haptic.heavy]);
+    expect(audio.musicVolume, AudioController.duckedVolume);
+
+    await tester.pump(AudioController.duckDuration - const Duration(milliseconds: 100));
+    expect(audio.musicVolume, AudioController.duckedVolume);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(audio.musicVolume, AudioController.musicVolume);
+    await tester.pumpAndSettle();
   });
 }
