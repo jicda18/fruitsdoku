@@ -67,12 +67,17 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider.value(value: _theme),
-        ChangeNotifierProvider.value(value: _audio),
-      ],
-      child: _loader(),
+    // El primer toque desbloquea el audio en Web.
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => _audio.unlock(),
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: _theme),
+          ChangeNotifierProvider.value(value: _audio),
+        ],
+        child: _loader(),
+      ),
     );
   }
 

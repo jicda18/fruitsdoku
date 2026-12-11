@@ -1,14 +1,21 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../services/audio_engine.dart';
 import '../services/audio_prefs_store.dart';
 
 // Preferencias de audio activas y punto único desde el que la app pide
-// efectos, música y vibración. Guarda en el store tras cada cambio.
+// efectos, música y vibración. Guarda en el store tras cada cambio. Pausa la
+// música cuando la app pasa a segundo plano y la reanuda al volver.
 class AudioController extends ChangeNotifier with WidgetsBindingObserver {
-  AudioController(this.engine, this.store);
+  // `needsUnlock` (por defecto, en Web) hace esperar al primer toque para
+  // arrancar la música, porque el navegador bloquea el audio hasta entonces.
+  AudioController(this.engine, this.store, {bool? needsUnlock})
+    : _unlocked = !(needsUnlock ?? kIsWeb) {
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   static const musicVolume = 0.35;
   static const duckedVolume = 0.1;
@@ -25,19 +32,23 @@ class AudioController extends ChangeNotifier with WidgetsBindingObserver {
   // Devuelve la música a su volumen tras la fanfarria de victoria.
   Timer? _duckTimer;
 
+  // false hasta el primer toque cuando el audio necesita desbloqueo.
+  bool _unlocked;
+
   bool get sfxOn => _prefs.sfx;
   bool get musicOn => _prefs.music;
 
   // Se completa cuando terminan las escrituras pendientes.
   Future<void> get saved => _saving;
 
-  // Lee las preferencias guardadas y empieza a precargar los audios, sin
-  // esperar a que terminen.
+  // Lee las preferencias guardadas, empieza a precargar los audios (sin
+  // esperar a que terminen) y arranca la música si está activa.
   Future<void> load() async {
     _prefs = await store.load();
     notifyListeners();
     unawaited(engine.setMusicVolume(musicVolume));
     unawaited(engine.preload());
+    if (musicOn && _unlocked) unawaited(engine.startMusic());
   }
 
   Future<void> toggleSfx() async {
@@ -49,7 +60,11 @@ class AudioController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> toggleMusic() async {
     _update(_prefs.copyWith(music: !_prefs.music));
-    unawaited(musicOn ? engine.startMusic() : engine.pauseMusic());
+    if (!musicOn) {
+      unawaited(engine.pauseMusic());
+    } else if (_unlocked) {
+      unawaited(engine.startMusic());
+    }
     await _saving;
   }
 
@@ -73,8 +88,31 @@ class AudioController extends ChangeNotifier with WidgetsBindingObserver {
     });
   }
 
+  // Primer toque del usuario: en Web desbloquea el audio y arranca la música
+  // si está activa. Las llamadas siguientes no hacen nada.
+  void unlock() {
+    if (_unlocked) return;
+    _unlocked = true;
+    if (musicOn) unawaited(engine.startMusic());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.hidden:
+        unawaited(engine.pauseMusic());
+      case AppLifecycleState.resumed:
+        if (musicOn && _unlocked) unawaited(engine.startMusic());
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        break;
+    }
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _duckTimer?.cancel();
     super.dispose();
   }
