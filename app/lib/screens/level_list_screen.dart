@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../logic/unlock.dart';
 import '../models/level.dart';
+import '../services/audio_engine.dart';
+import '../state/audio_controller.dart';
 import '../state/progress_controller.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
@@ -149,7 +151,8 @@ class _LevelTile extends StatelessWidget {
       side: border == null ? BorderSide.none : BorderSide(color: border, width: 2.5),
     );
 
-    return Material(
+    final audio = context.read<AudioController>();
+    final tile = Material(
       key: ValueKey('level-${level.id}'),
       color: background,
       shape: shape,
@@ -158,9 +161,12 @@ class _LevelTile extends StatelessWidget {
         // Un nivel bloqueado no se puede abrir.
         onTap: locked
             ? null
-            : () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => GameScreen(level: level)),
-              ),
+            : () {
+                audio.play(Sfx.tap);
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => GameScreen(level: level)),
+                );
+              },
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -173,5 +179,8 @@ class _LevelTile extends StatelessWidget {
         ),
       ),
     );
+    // Tocar un nivel bloqueado suena «no», sin efecto visual de toque.
+    if (!locked) return tile;
+    return GestureDetector(onTap: () => audio.play(Sfx.locked), child: tile);
   }
 }

@@ -106,6 +106,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _restart() {
+    _audio.play(Sfx.tap);
     _restarting = true;
     try {
       _game.restart();
@@ -131,12 +132,18 @@ class _GameScreenState extends State<GameScreen> {
         title: const Text('¡Nivel completado!', textAlign: TextAlign.center),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop('back'),
+            onPressed: () {
+              _audio.play(Sfx.tap);
+              Navigator.of(context).pop('back');
+            },
             child: const Text('Volver'),
           ),
           if (next != null)
             FilledButton(
-              onPressed: () => Navigator.of(context).pop('next'),
+              onPressed: () {
+                _audio.play(Sfx.tap);
+                Navigator.of(context).pop('next');
+              },
               child: const Text('Siguiente'),
             ),
         ],

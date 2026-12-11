@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/level.dart';
+import '../services/audio_engine.dart';
+import '../state/audio_controller.dart';
 import '../state/progress_controller.dart';
 import '../theme/palette.dart';
 import '../widgets/audio_toggles.dart';
@@ -86,9 +88,12 @@ class _DifficultyCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('difficulty-${difficulty.name}'),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => LevelListScreen(difficulty: difficulty)),
-        ),
+        onTap: () {
+          context.read<AudioController>().play(Sfx.tap);
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => LevelListScreen(difficulty: difficulty)),
+          );
+        },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
           child: Column(

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../services/audio_engine.dart';
 import '../services/theme_store.dart';
+import '../state/audio_controller.dart';
 import '../state/theme_controller.dart';
 
 // Botón que rota el tema: sistema → claro → oscuro.
@@ -20,7 +22,10 @@ class ThemeToggle extends StatelessWidget {
       key: const ValueKey('theme-toggle'),
       tooltip: label,
       icon: Icon(icon),
-      onPressed: theme.cycle,
+      onPressed: () {
+        context.read<AudioController>().play(Sfx.tap);
+        theme.cycle();
+      },
     );
   }
 }

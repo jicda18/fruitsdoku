@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../services/audio_engine.dart';
 import '../state/audio_controller.dart';
 
-// Botón que activa o desactiva los efectos de sonido (y la vibración).
+// Botón que activa o desactiva los efectos de sonido (y la vibración). Al
+// activarlos suena un toque; al desactivarlos, nada (lo hace toggleSfx).
 class SfxToggle extends StatelessWidget {
   const SfxToggle({super.key});
 
@@ -30,7 +32,10 @@ class MusicToggle extends StatelessWidget {
       key: const ValueKey('music-toggle'),
       tooltip: audio.musicOn ? 'Música: sí' : 'Música: no',
       icon: Icon(audio.musicOn ? Icons.music_note : Icons.music_off),
-      onPressed: audio.toggleMusic,
+      onPressed: () {
+        audio.play(Sfx.tap);
+        audio.toggleMusic();
+      },
     );
   }
 }
