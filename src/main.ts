@@ -1,24 +1,17 @@
-import { CountSolutions } from "./common/CountSolutions.js";
-import { FindSolutions } from "./common/FindSolutions.js";
+import { CreateRandom } from "./common/Random.js";
+import { ValidateBoard } from "./common/ValidateBoard.js";
+import { GenerateBoard } from "./generator/GenerateBoard.js";
 
-// Tablero con una sola solución.
-const unique = [
-  [0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 1, 1, 1, 1, 1, 2, 3, 3],
-  [0, 1, 4, 4, 5, 2, 2, 3, 6],
-  [0, 1, 7, 4, 5, 2, 3, 3, 6],
-  [0, 1, 7, 4, 5, 2, 3, 8, 6],
-  [0, 1, 7, 4, 5, 8, 8, 8, 8],
-  [0, 1, 7, 4, 5, 5, 5, 5, 8],
-  [0, 1, 7, 4, 4, 4, 4, 5, 8],
-  [0, 1, 7, 7, 7, 7, 7, 5, 8],
-].flat();
+// Prueba manual: ValidateBoard devuelve true sobre 100 tableros generados.
+const rng = CreateRandom(1);
+let valid = 0;
+for (let i = 0; i < 100; i++) {
+  const size = 6 + (i % 5);
+  if (ValidateBoard(GenerateBoard(size, rng))) valid++;
+}
+console.log(`válidos: ${valid}/100`);
 
-// Tablero 6×6 con regiones por columnas: muchas soluciones.
-const many = Array.from({ length: 36 }, (_, i) => i % 6);
-
-console.log("FindSolutions(unique):", FindSolutions(unique).length);
-console.log("CountSolutions(unique, 2):", CountSolutions(unique, 2));
-console.log("FindSolutions(many):", FindSolutions(many).length);
-console.log("CountSolutions(many, 2):", CountSolutions(many, 2));
-console.log("CountSolutions(many, 1000):", CountSolutions(many, 1000));
+const sample = GenerateBoard(8, CreateRandom(3));
+for (let row = 0; row < 8; row++) {
+  console.log(sample.slice(row * 8, row * 8 + 8).join(" "));
+}
