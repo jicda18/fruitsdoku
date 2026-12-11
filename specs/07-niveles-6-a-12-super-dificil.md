@@ -297,6 +297,8 @@ Umbrales actuales {"medium":15,"hard":35,"superHard":65}
       12×12         22         27         38         49         65         78     89.0 %     10.7 %       3629        112      1.0 %     45.0 %     43.0 %     11.0 %
 ```
 
+- **Medición de arranque (paso 9):** los niveles iniciales son 31 432 (fácil 8 918, medio 14 733, difícil 7 215, súper difícil 566), unos 6 MB de JSON en total. Leer y decodificar los cuatro archivos con `JSON.parse` en Node tarda unos 40 ms. `flutter build web` y `flutter build apk` terminan bien (el APK pesa 49,9 MB). El tiempo real de arranque en Chrome y en un móvil Android queda para la comprobación humana.
+
 - **Sí:** descartar sin guardar los tableros que necesitan adivinar o no se pueden reparar. Sin `pool.json`: ya no hay «sobrantes», todo lo válido entra.
 - **Sí:** tamaño máximo 12×12. Decisión del usuario.
 - **Sí:** id igual a la huella del tablero. Decisión del usuario. Es estable al sumar niveles y no necesita contador. Con 32 bits hay colisión probable solo a decenas de miles de niveles; si ocurre se descarta el segundo tablero.
