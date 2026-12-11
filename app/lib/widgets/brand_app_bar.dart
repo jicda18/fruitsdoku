@@ -1,11 +1,12 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'audio_toggles.dart';
 import 'theme_toggle.dart';
 
 // AppBar común a todas las pantallas: el aguacate y «Fruitsdoku», con el
-// contexto de la pantalla debajo (si lo hay), las acciones propias y el botón
-// de tema al final.
+// contexto de la pantalla debajo (si lo hay), las acciones propias y, al
+// final, los botones de efectos, música y tema.
 class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
   const BrandAppBar({super.key, this.subtitle, this.actions = const []});
 
@@ -38,7 +39,7 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
-      actions: [...actions, const ThemeToggle()],
+      actions: [...actions, const SfxToggle(), const MusicToggle(), const ThemeToggle()],
     );
   }
 }

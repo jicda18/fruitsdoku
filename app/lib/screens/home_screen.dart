@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/level.dart';
 import '../state/progress_controller.dart';
 import '../theme/palette.dart';
+import '../widgets/audio_toggles.dart';
 import '../widgets/theme_toggle.dart';
 import 'game_screen.dart';
 import 'level_list_screen.dart';
@@ -19,7 +20,7 @@ class HomeScreen extends StatelessWidget {
     final progress = context.watch<ProgressController>();
     return Scaffold(
       // El nombre va en la cabecera; la barra solo lleva el botón de tema.
-      appBar: AppBar(actions: const [ThemeToggle()]),
+      appBar: AppBar(actions: const [SfxToggle(), MusicToggle(), ThemeToggle()]),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
