@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../logic/board_rules.dart' show CellMark;
 import '../models/level.dart';
+import '../services/audio_engine.dart';
+import '../state/audio_controller.dart';
 import '../state/game_controller.dart';
 import '../state/progress_controller.dart';
 import '../theme/motion.dart';
@@ -34,11 +37,23 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> {
   late final ProgressController _progress = context.read<ProgressController>();
+  late final AudioController _audio = context.read<AudioController>();
   late final GameController _game = GameController(
     widget.level,
     initialCells: _progress.initialCellsFor(widget.level),
     progress: _progress,
   )..addListener(_onGameChanged);
+
+  // Marcas antes del último cambio, para saber qué celda se ha tocado.
+  late List<CellMark> _lastCells;
+  // true mientras se reinicia: vaciar el tablero no suena como un toque de celda.
+  bool _restarting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastCells = _game.cells;
+  }
 
   bool _dialogShown = false;
   Timer? _dialogTimer;
@@ -53,6 +68,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _onGameChanged() {
+    _playCellSound();
     if (_game.solved && !_dialogShown) {
       _dialogShown = true;
       // Con «reducir movimiento» el diálogo sale en el acto.
@@ -61,6 +77,40 @@ class _GameScreenState extends State<GameScreen> {
       } else {
         _dialogTimer = Timer(victoryDialogDelay, _showVictoryDialog);
       }
+    }
+  }
+
+  // Elige el efecto según la marca nueva de la celda tocada y si queda en
+  // conflicto (tabla de eventos de SPEC 05).
+  void _playCellSound() {
+    final before = _lastCells;
+    final after = _game.cells;
+    _lastCells = after;
+    if (_restarting) return;
+    final changed = [
+      for (var i = 0; i < after.length; i++)
+        if (before[i] != after[i]) i,
+    ];
+    if (changed.length != 1) return;
+    final index = changed.single;
+    switch (after[index]) {
+      case CellMark.cross:
+        _audio.play(Sfx.cross);
+      case CellMark.avocado when _game.conflicts.contains(index):
+        _audio.play(Sfx.conflict, haptic: Haptic.medium);
+      case CellMark.avocado:
+        _audio.play(Sfx.place, haptic: Haptic.light);
+      case CellMark.empty:
+        _audio.play(Sfx.clear);
+    }
+  }
+
+  void _restart() {
+    _restarting = true;
+    try {
+      _game.restart();
+    } finally {
+      _restarting = false;
     }
   }
 
@@ -117,7 +167,7 @@ class _GameScreenState extends State<GameScreen> {
                 key: const ValueKey('restart'),
                 tooltip: 'Reiniciar',
                 icon: const Icon(Icons.refresh),
-                onPressed: game.solved ? null : game.restart,
+                onPressed: game.solved ? null : _restart,
               ),
             ],
           ),
