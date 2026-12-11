@@ -127,24 +127,24 @@ interface LogicResult {
 
 ## Criterios de aceptación
 
-- [ ] `pnpm build` termina sin errores de tipos.
-- [ ] `pnpm generate` termina con código 0 en menos de 10 minutos en la máquina de desarrollo y crea `levels/levels.json`.
-- [ ] `levels/levels.json` tiene `version: 1`, `seed: 1` y exactamente 30 niveles en `easy`, `medium` y `hard`.
-- [ ] Ejecutar `pnpm generate --seed 1` dos veces produce archivos idénticos byte a byte (mismo hash).
-- [ ] `pnpm generate --seed 2` produce un archivo distinto del de la semilla 1.
-- [ ] `pnpm verify-levels` sale con código 0 sobre el archivo versionado.
-- [ ] `verify-levels` comprueba, para cada nivel, que `ValidateBoard(board)` es `true`.
-- [ ] `verify-levels` comprueba, para cada nivel, que `CountSolutions(board, 2) === 1`.
-- [ ] `verify-levels` comprueba, para cada nivel, que `solution` coincide con la única solución de `FindSolutions(board)`.
-- [ ] `verify-levels` comprueba, para cada nivel, que `LogicSolver(board)` lo resuelve y que su `maxTechnique` corresponde a la dificultad en la que está.
-- [ ] `verify-levels` comprueba, para cada nivel, que `steps` coincide con el que devuelve `LogicSolver`.
-- [ ] `verify-levels` comprueba que `steps` no decrece dentro de cada dificultad.
-- [ ] `verify-levels` comprueba que no hay dos niveles con el mismo `board` en todo el archivo.
-- [ ] `verify-levels` comprueba que los `id` van de `<dificultad>-01` a `<dificultad>-30` en orden.
-- [ ] Si se corrompe a mano un nivel del JSON (por ejemplo, se cambia un id de región), `pnpm verify-levels` sale con código 1 y nombra ese nivel.
-- [ ] `src/common/FindSolutions.ts` y `src/common/ValidateBoard.ts` no tienen cambios.
-- [ ] Los comentarios del código nuevo están en español.
-- [ ] `CLAUDE.md` documenta `pnpm generate` y `pnpm verify-levels`.
+- [x] `pnpm build` termina sin errores de tipos.
+- [x] `pnpm generate` termina con código 0 en menos de 10 minutos en la máquina de desarrollo y crea `levels/levels.json`.
+- [x] `levels/levels.json` tiene `version: 1`, `seed: 1` y exactamente 30 niveles en `easy`, `medium` y `hard`.
+- [x] Ejecutar `pnpm generate --seed 1` dos veces produce archivos idénticos byte a byte (mismo hash).
+- [x] `pnpm generate --seed 2` produce un archivo distinto del de la semilla 1.
+- [x] `pnpm verify-levels` sale con código 0 sobre el archivo versionado.
+- [x] `verify-levels` comprueba, para cada nivel, que `ValidateBoard(board)` es `true`.
+- [x] `verify-levels` comprueba, para cada nivel, que `CountSolutions(board, 2) === 1`.
+- [x] `verify-levels` comprueba, para cada nivel, que `solution` coincide con la única solución de `FindSolutions(board)`.
+- [x] `verify-levels` comprueba, para cada nivel, que `LogicSolver(board)` lo resuelve y que su `maxTechnique` corresponde a la dificultad en la que está.
+- [x] `verify-levels` comprueba, para cada nivel, que `steps` coincide con el que devuelve `LogicSolver`.
+- [x] `verify-levels` comprueba que `steps` no decrece dentro de cada dificultad.
+- [x] `verify-levels` comprueba que no hay dos niveles con el mismo `board` en todo el archivo.
+- [x] `verify-levels` comprueba que los `id` van de `<dificultad>-01` a `<dificultad>-30` en orden.
+- [x] Si se corrompe a mano un nivel del JSON (por ejemplo, se cambia un id de región), `pnpm verify-levels` sale con código 1 y nombra ese nivel.
+- [x] `src/common/FindSolutions.ts` y `src/common/ValidateBoard.ts` no tienen cambios.
+- [x] Los comentarios del código nuevo están en español.
+- [x] `CLAUDE.md` documenta `pnpm generate` y `pnpm verify-levels`.
 
 ## Decisiones
 
