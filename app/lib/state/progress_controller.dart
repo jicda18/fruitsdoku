@@ -48,23 +48,36 @@ class ProgressController extends ChangeNotifier {
     return level.index + 1 < list.length ? list[level.index + 1] : null;
   }
 
-  // Guarda el tablero en curso de un nivel.
-  void saveCells(Level level, List<CellMark> cells) {
-    progress.levels[level.id] = _entry(level).copyWith(cells: List.of(cells));
-    _persist();
+  // Tiempo con el que se abre un nivel: el guardado si está en curso, o cero.
+  Duration initialElapsedFor(Level level) {
+    final entry = progress.levels[level.id];
+    if (entry == null || entry.completed) return Duration.zero;
+    return Duration(milliseconds: entry.elapsedMs);
   }
 
-  // Marca el nivel como completado y borra su partida en curso.
+  // Guarda el tablero y el tiempo en curso de un nivel.
+  // Con `notify` falso no avisa a los oyentes: sirve para guardar al cerrar la
+  // pantalla de juego, cuando el árbol de widgets está bloqueado.
+  void saveCells(Level level, List<CellMark> cells, Duration elapsed, {bool notify = true}) {
+    progress.levels[level.id] = _entry(
+      level,
+    ).copyWith(cells: List.of(cells), elapsedMs: elapsed.inMilliseconds);
+    _persist(notify: notify);
+  }
+
+  // Marca el nivel como completado y borra su partida en curso y su tiempo.
   void markCompleted(Level level) {
-    progress.levels[level.id] = _entry(level).copyWith(completed: true, clearCells: true);
+    progress.levels[level.id] = _entry(
+      level,
+    ).copyWith(completed: true, clearCells: true, elapsedMs: 0);
     _persist();
   }
 
   LevelProgress _entry(Level level) =>
       progress.levels[level.id] ?? LevelProgress(fp: boardFingerprint(level.board));
 
-  void _persist() {
-    notifyListeners();
+  void _persist({bool notify = true}) {
+    if (notify) notifyListeners();
     unawaited(store.save(progress));
   }
 }
