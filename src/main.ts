@@ -1,18 +1,11 @@
-import { FindSolutions } from "./common/FindSolutions.js";
-import { ValidateBoard } from "./common/ValidateBoard.js";
+import { CreateRandom } from "./common/Random.js";
 
-const board = [
-  [0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 1, 1, 1, 1, 1, 2, 3, 3],
-  [0, 1, 4, 4, 5, 2, 2, 3, 6],
-  [0, 1, 7, 4, 5, 2, 3, 3, 6],
-  [0, 1, 7, 4, 5, 2, 3, 8, 6],
-  [0, 1, 7, 4, 5, 8, 8, 8, 8],
-  [0, 1, 7, 4, 5, 5, 5, 5, 8],
-  [0, 1, 7, 4, 4, 4, 4, 5, 8],
-  [0, 1, 7, 7, 7, 7, 7, 5, 8],
-];
-
-console.log(ValidateBoard(board.flat()));
-console.log(FindSolutions(board.flat()));
-// console.log(FindSolutions(board.flat(), true));
+// Prueba manual: la misma semilla da la misma secuencia.
+const a = CreateRandom(42);
+const b = CreateRandom(42);
+const seqA = Array.from({ length: 10 }, () => a.int(0, 99));
+const seqB = Array.from({ length: 10 }, () => b.int(0, 99));
+console.log(seqA.join(","));
+console.log(seqB.join(","));
+console.log("iguales:", seqA.join(",") === seqB.join(","));
+console.log("shuffle:", CreateRandom(7).shuffle([0, 1, 2, 3, 4, 5]).join(","));
