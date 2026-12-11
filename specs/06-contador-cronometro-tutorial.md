@@ -227,30 +227,30 @@ app/
 
 ## Criterios de aceptación
 
-- [ ] `flutter analyze` en `app/` no da errores ni avisos.
-- [ ] `flutter test` en `app/` pasa todos los tests.
-- [ ] `flutter build apk` y `flutter build web` terminan con éxito.
-- [ ] `formatElapsed` da `0:07`, `12:34` y `1:02:03` para 7, 754 y 3723 s (hay un test).
-- [ ] Un progreso guardado sin `elapsedMs` se carga sin perder niveles completados ni partidas en curso (hay un test).
-- [ ] `elapsedMs` ausente, negativo o no entero se carga como 0 (hay un test).
-- [ ] El contador `avocado-count` muestra `colocados/total` y cuenta también los aguacates en conflicto (hay un widget test).
-- [ ] El cronómetro avanza mientras la pantalla de juego está abierta y no avanza con la app en `paused` (hay un test).
-- [ ] Salir del nivel y volver a entrar reanuda el tiempo donde estaba (hay un widget test).
+- [x] `flutter analyze` en `app/` no da errores ni avisos.
+- [x] `flutter test` en `app/` pasa todos los tests.
+- [x] `flutter build apk` y `flutter build web` terminan con éxito.
+- [x] `formatElapsed` da `0:07`, `12:34` y `1:02:03` para 7, 754 y 3723 s (hay un test).
+- [x] Un progreso guardado sin `elapsedMs` se carga sin perder niveles completados ni partidas en curso (hay un test).
+- [x] `elapsedMs` ausente, negativo o no entero se carga como 0 (hay un test).
+- [x] El contador `avocado-count` muestra `colocados/total` y cuenta también los aguacates en conflicto (hay un widget test).
+- [x] El cronómetro avanza mientras la pantalla de juego está abierta y no avanza con la app en `paused` (hay un test).
+- [x] Salir del nivel y volver a entrar reanuda el tiempo donde estaba (hay un widget test).
 - [ ] Cerrar la app (o recargar la pestaña en Web) y volver al nivel reanuda el tiempo guardado en el último toque o pausa.
-- [ ] «Reiniciar» pone el cronómetro a `0:00` (hay un widget test).
-- [ ] Al ganar, el cronómetro se para y el diálogo muestra «Tiempo: …» con el tiempo final, también con el cronómetro oculto (hay un widget test).
-- [ ] Un nivel completado se vuelve a abrir vacío y en `0:00`.
-- [ ] Tocar el cronómetro lo oculta y lo muestra, suena `tap`, y oculto sigue contando (hay un widget test).
-- [ ] La preferencia `fruitsdoku.timer.v1` se conserva al cerrar la app; ausente o desconocida, el cronómetro es visible (hay un test).
-- [ ] El botón `help` del inicio abre el tutorial (hay un widget test).
-- [ ] El tutorial tiene 5 páginas; «Siguiente» las recorre y «¡A jugar!» y «Saltar» vuelven al inicio (hay un widget test).
-- [ ] La página 3 muestra aguacates en conflicto y las marcas de la página 5 cumplen `isSolved` (hay un test).
-- [ ] Con «reducir movimiento», «Siguiente» cambia de página sin animación.
+- [x] «Reiniciar» pone el cronómetro a `0:00` (hay un widget test).
+- [x] Al ganar, el cronómetro se para y el diálogo muestra «Tiempo: …» con el tiempo final, también con el cronómetro oculto (hay un widget test).
+- [x] Un nivel completado se vuelve a abrir vacío y en `0:00`.
+- [x] Tocar el cronómetro lo oculta y lo muestra, suena `tap`, y oculto sigue contando (hay un widget test).
+- [x] La preferencia `fruitsdoku.timer.v1` se conserva al cerrar la app; ausente o desconocida, el cronómetro es visible (hay un test).
+- [x] El botón `help` del inicio abre el tutorial (hay un widget test).
+- [x] El tutorial tiene 5 páginas; «Siguiente» las recorre y «¡A jugar!» y «Saltar» vuelven al inicio (hay un widget test).
+- [x] La página 3 muestra aguacates en conflicto y las marcas de la página 5 cumplen `isSolved` (hay un test).
+- [x] Con «reducir movimiento», «Siguiente» cambia de página sin animación.
 - [ ] En Android y Chrome, la barra de información cabe sin desbordarse en el tablero de 10×10 en un móvil de 360 px de ancho (comprobación humana).
 - [ ] En Android, el cronómetro se pausa al pasar la app a segundo plano y se reanuda al volver (comprobación humana).
-- [ ] `src/`, `levels/`, `app/assets/levels.json`, `lib/logic/board_rules.dart` y las claves `fruitsdoku.audio.v1` y `fruitsdoku.theme.v1` no cambian.
-- [ ] Los comentarios del código nuevo están en español.
-- [ ] `CLAUDE.md` documenta la barra de información, `elapsedMs`, `fruitsdoku.timer.v1` y el tutorial.
+- [x] `src/`, `levels/`, `app/assets/levels.json`, `lib/logic/board_rules.dart` y las claves `fruitsdoku.audio.v1` y `fruitsdoku.theme.v1` no cambian.
+- [x] Los comentarios del código nuevo están en español.
+- [x] `CLAUDE.md` documenta la barra de información, `elapsedMs`, `fruitsdoku.timer.v1` y el tutorial.
 
 ## Decisiones
 
