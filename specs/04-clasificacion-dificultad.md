@@ -1,6 +1,6 @@
 # SPEC 04 — Clasificación de dificultad por puntuación y tableros grandes
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-12-11
 > **Objetivo:** Clasificar los niveles con una puntuación ponderada de las técnicas que necesitan y con rangos de tamaño por dificultad, gracias a un generador que logra tableros únicos de hasta 10×10, y guardar los tableros sobrantes en `levels/pool.json`.
