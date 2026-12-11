@@ -42,9 +42,19 @@ const PlaceTokens = (size: number, rng: Random): number[] => {
   return tokenColumns;
 };
 
+// Tablero generado junto con la colocación de fichas que sirvió de semillas.
+export interface GeneratedBoard {
+  board: number[];
+  tokens: number[]; // columna de la ficha por fila; es una solución del tablero
+}
+
 // Genera un tablero N×N bien formado: cada ficha es la semilla de una región y las
 // regiones crecen por inundación aleatoria 4-conexa hasta cubrir todas las celdas.
-export const GenerateBoard = (size: number, rng: Random): number[] => {
+export const GenerateBoard = (size: number, rng: Random): number[] =>
+  GenerateBoardWithTokens(size, rng).board;
+
+// Igual que GenerateBoard, pero devuelve también las fichas semilla.
+export const GenerateBoardWithTokens = (size: number, rng: Random): GeneratedBoard => {
   const tokens = PlaceTokens(size, rng);
   const board = new Array<number>(size * size).fill(-1);
 
@@ -86,5 +96,5 @@ export const GenerateBoard = (size: number, rng: Random): number[] => {
     pushNeighbors(cell, region);
   }
 
-  return board;
+  return { board, tokens };
 };
