@@ -1,6 +1,6 @@
 # SPEC 05 — Efectos de sonido, música de fondo y vibración
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 02, SPEC 03
 > **Fecha:** 2026-12-11
 > **Objetivo:** Añadir a la app Flutter efectos de sonido en el juego y la navegación, una música de fondo en bucle y una vibración básica, con dos botones en el AppBar para activar o desactivar los efectos y la música.
