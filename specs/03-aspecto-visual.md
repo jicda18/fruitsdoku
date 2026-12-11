@@ -159,33 +159,33 @@ src/branding/render-icons.ts         # SVG → PNG con @resvg/resvg-js
 
 ## Criterios de aceptación
 
-- [ ] `flutter analyze` en `app/` no da errores ni avisos.
-- [ ] `flutter test` en `app/` pasa todos los tests.
-- [ ] `flutter build apk` termina con éxito.
-- [ ] `flutter build web` termina con éxito.
+- [x] `flutter analyze` en `app/` no da errores ni avisos.
+- [x] `flutter test` en `app/` pasa todos los tests.
+- [x] `flutter build apk` termina con éxito.
+- [x] `flutter build web` termina con éxito.
 - [ ] `flutter build ios --no-codesign` termina con éxito en macOS (comprobación humana: no se puede hacer desde Windows).
-- [ ] Los tests de SPEC 02 pasan sin cambios, salvo la espera de 1200 ms del diálogo en `game_screen_test.dart`.
-- [ ] Hay un test que comprueba que los títulos usan Baloo 2 y el cuerpo usa Nunito.
-- [ ] Hay tests del ciclo del botón de tema, de su guardado en `fruitsdoku.theme.v1` y de que un valor inválido da `system`.
-- [ ] Tocar `theme-toggle` rota sistema → claro → oscuro → sistema, y el tema cambia en el acto.
+- [x] Los tests de SPEC 02 pasan sin cambios, salvo la espera de 1200 ms del diálogo en `game_screen_test.dart`.
+- [x] Hay un test que comprueba que los títulos usan Baloo 2 y el cuerpo usa Nunito.
+- [x] Hay tests del ciclo del botón de tema, de su guardado en `fruitsdoku.theme.v1` y de que un valor inválido da `system`.
+- [x] Tocar `theme-toggle` rota sistema → claro → oscuro → sistema, y el tema cambia en el acto.
 - [ ] Cerrar la app (o recargar la pestaña en Web) conserva la elección de tema.
-- [ ] Con el tema en `system`, la app sigue el modo claro u oscuro del sistema.
-- [ ] Las celdas del tablero están separadas por un hueco y tienen las esquinas redondeadas, en claro y en oscuro.
-- [ ] Un aguacate en conflicto muestra el borde rojo, el tinte, el aguacate triste y la X roja en la esquina superior derecha. Al quitar el conflicto vuelven el aguacate normal y el borde normal.
-- [ ] Hay un widget test que comprueba que aparece `conflict-badge-$i` en conflicto y desaparece al resolverlo.
-- [ ] El inicio muestra la cabecera con el aguacate y 3 tarjetas de color con `x/30` y una barra de progreso que coincide con los completados.
-- [ ] Los niveles completados de la lista muestran un aguacate pequeño en lugar del ✓.
-- [ ] Al ganar, los aguacates rebotan, sale confeti y el diálogo «¡Nivel completado!» aparece unos 1,2 s después.
-- [ ] Con «reducir movimiento» activo, el diálogo de victoria aparece en el acto y no hay confeti (hay un widget test).
+- [x] Con el tema en `system`, la app sigue el modo claro u oscuro del sistema.
+- [x] Las celdas del tablero están separadas por un hueco y tienen las esquinas redondeadas, en claro y en oscuro.
+- [x] Un aguacate en conflicto muestra el borde rojo, el tinte, el aguacate triste y la X roja en la esquina superior derecha. Al quitar el conflicto vuelven el aguacate normal y el borde normal.
+- [x] Hay un widget test que comprueba que aparece `conflict-badge-$i` en conflicto y desaparece al resolverlo.
+- [x] El inicio muestra la cabecera con el aguacate y 3 tarjetas de color con `x/30` y una barra de progreso que coincide con los completados.
+- [x] Los niveles completados de la lista muestran un aguacate pequeño en lugar del ✓.
+- [x] Al ganar, los aguacates rebotan, sale confeti y el diálogo «¡Nivel completado!» aparece unos 1,2 s después.
+- [x] Con «reducir movimiento» activo, el diálogo de victoria aparece en el acto y no hay confeti (hay un widget test).
 - [ ] El icono de la app es el aguacate de marca en Android (adaptativo), en Web (favicon y PWA) y en iOS (comprobación humana en macOS).
 - [ ] El splash muestra el aguacate sobre crema en claro y sobre oscuro en oscuro, en Android.
-- [ ] `pnpm render-icons` regenera los 3 PNG de `app/assets/branding/` sin errores.
+- [x] `pnpm render-icons` regenera los 3 PNG de `app/assets/branding/` sin errores.
 - [ ] La app se ve y se juega en un emulador de Android y en Chrome, en claro y en oscuro (comprobación humana).
 - [ ] Los textos se leen bien sobre todos los colores de región y de dificultad, en claro y en oscuro (comprobación humana).
-- [ ] `lib/logic/`, `lib/models/`, `src/common/`, `src/generator/` y `levels/levels.json` no cambian.
-- [ ] La clave `fruitsdoku.progress.v1` y su formato no cambian: el progreso de antes de esta spec se conserva.
-- [ ] Los comentarios del código nuevo están en español.
-- [ ] `CLAUDE.md` documenta `pnpm render-icons`, la regeneración del icono y el splash, y `lib/theme/`.
+- [x] `lib/logic/`, `lib/models/`, `src/common/`, `src/generator/` y `levels/levels.json` no cambian.
+- [x] La clave `fruitsdoku.progress.v1` y su formato no cambian: el progreso de antes de esta spec se conserva.
+- [x] Los comentarios del código nuevo están en español.
+- [x] `CLAUDE.md` documenta `pnpm render-icons`, la regeneración del icono y el splash, y `lib/theme/`.
 
 ## Decisiones
 
