@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fruitsdoku/models/level.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,7 +14,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    await pumpApp(tester);
+    final levels = await pumpApp(tester);
     expect(find.byKey(_sfxToggle), findsOneWidget);
     expect(find.byKey(_musicToggle), findsOneWidget);
 
@@ -22,7 +23,7 @@ void main() {
     expect(find.byKey(_sfxToggle), findsOneWidget);
     expect(find.byKey(_musicToggle), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('level-easy-01')));
+    await tester.tap(find.byKey(ValueKey('level-${levels.levels[Difficulty.easy]!.first.id}')));
     await tester.pumpAndSettle();
     expect(find.byKey(_sfxToggle), findsOneWidget);
     expect(find.byKey(_musicToggle), findsOneWidget);

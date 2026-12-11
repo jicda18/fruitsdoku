@@ -30,17 +30,17 @@ void main() {
     expect(audio.sfx, [Sfx.tap]);
   });
 
-  testWidgets('tocar una ficha bloqueada suena locked y no abre el nivel', (tester) async {
+  testWidgets('tocar cualquier ficha, aunque no sea la primera, suena tap y abre el nivel', (tester) async {
     await start(tester);
     await tapKey(tester, 'difficulty-easy');
     audio.clear();
     final easy2 = levels.levels[Difficulty.easy]![1];
     await tapKey(tester, 'level-${easy2.id}');
-    expect(audio.sfx, [Sfx.locked]);
-    expect(find.byType(GameScreen), findsNothing);
+    expect(audio.sfx, [Sfx.tap]);
+    expect(find.byType(GameScreen), findsOneWidget);
   });
 
-  testWidgets('tocar una ficha desbloqueada y reiniciar suenan tap', (tester) async {
+  testWidgets('tocar una ficha y reiniciar suenan tap', (tester) async {
     await start(tester);
     await tapKey(tester, 'difficulty-easy');
     audio.clear();
@@ -86,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(audio.sfx, [Sfx.tap]);
 
-    // Gana easy-02 y vuelve con «Volver».
+    // Gana el segundo nivel fácil y vuelve con «Volver».
     final easy2 = levels.levels[Difficulty.easy]![1];
     for (var row = 0; row < easy2.size; row++) {
       final index = row * easy2.size + easy2.solution[row];

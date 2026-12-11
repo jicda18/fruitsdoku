@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fruitsdoku/models/level.dart';
 import 'package:fruitsdoku/main.dart';
 import 'package:fruitsdoku/services/progress_store.dart';
 import 'package:fruitsdoku/services/theme_store.dart';
@@ -58,7 +59,7 @@ void main() {
 
   testWidgets('el botón de tema está en el inicio, la lista y el juego', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await pumpApp(tester);
+    final levels = await pumpApp(tester);
     expect(find.byKey(const ValueKey('theme-toggle')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('difficulty-easy')));
@@ -67,7 +68,7 @@ void main() {
     await tapToggle(tester);
     expect(appThemeMode(tester), ThemeMode.light);
 
-    await tester.tap(find.byKey(const ValueKey('level-easy-01')));
+    await tester.tap(find.byKey(ValueKey('level-${levels.levels[Difficulty.easy]!.first.id}')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('theme-toggle')), findsOneWidget);
     await tapToggle(tester);

@@ -13,23 +13,28 @@ import '../services/progress_store.dart';
 // Progreso global: qué niveles están completados o en curso. Guarda en el
 // store tras cada cambio.
 class ProgressController extends ChangeNotifier {
-  ProgressController({required this.levelsFile, required this.progress, required this.store});
+  ProgressController({
+    required this.levelsFile,
+    required this.progress,
+    required this.store,
+  });
 
   // Carga el progreso guardado para los niveles dados.
-  static Future<ProgressController> load(LevelsFile levelsFile, ProgressStore store) async =>
-      ProgressController(
-        levelsFile: levelsFile,
-        progress: await store.load(levelsFile),
-        store: store,
-      );
+  static Future<ProgressController> load(
+    LevelsFile levelsFile,
+    ProgressStore store,
+  ) async => ProgressController(
+    levelsFile: levelsFile,
+    progress: await store.load(levelsFile),
+    store: store,
+  );
 
   final LevelsFile levelsFile;
   final Progress progress;
   final ProgressStore store;
 
-  LevelStatus statusOf(Level level) => unlock.levelStatus(level, levelsFile, progress);
-
-  bool isUnlocked(Level level) => unlock.isUnlocked(level, levelsFile, progress);
+  LevelStatus statusOf(Level level) =>
+      unlock.levelStatus(level, levelsFile, progress);
 
   int completedCount(Difficulty difficulty) =>
       unlock.completedCount(difficulty, levelsFile, progress);
@@ -58,23 +63,27 @@ class ProgressController extends ChangeNotifier {
   // Guarda el tablero y el tiempo en curso de un nivel.
   // Con `notify` falso no avisa a los oyentes: sirve para guardar al cerrar la
   // pantalla de juego, cuando el árbol de widgets está bloqueado.
-  void saveCells(Level level, List<CellMark> cells, Duration elapsed, {bool notify = true}) {
-    progress.levels[level.id] = _entry(
-      level,
-    ).copyWith(cells: List.of(cells), elapsedMs: elapsed.inMilliseconds);
+  void saveCells(
+    Level level,
+    List<CellMark> cells,
+    Duration elapsed, {
+    bool notify = true,
+  }) {
+    progress.levels[level.id] = _entry(level)
+        .copyWith(cells: List.of(cells), elapsedMs: elapsed.inMilliseconds);
     _persist(notify: notify);
   }
 
   // Marca el nivel como completado y borra su partida en curso y su tiempo.
   void markCompleted(Level level) {
-    progress.levels[level.id] = _entry(
-      level,
-    ).copyWith(completed: true, clearCells: true, elapsedMs: 0);
+    progress.levels[level.id] = _entry(level)
+        .copyWith(completed: true, clearCells: true, elapsedMs: 0);
     _persist();
   }
 
   LevelProgress _entry(Level level) =>
-      progress.levels[level.id] ?? LevelProgress(fp: boardFingerprint(level.board));
+      progress.levels[level.id] ??
+      LevelProgress(fp: boardFingerprint(level.board));
 
   void _persist({bool notify = true}) {
     if (notify) notifyListeners();

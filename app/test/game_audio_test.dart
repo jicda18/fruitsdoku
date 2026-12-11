@@ -21,7 +21,7 @@ void main() {
   late FakeAudioEngine audio;
   late Level easy1;
 
-  // Monta la app con el motor falso y abre easy-01 desde el inicio.
+  // Monta la app con el motor falso y abre el primer nivel fácil desde el inicio.
   Future<void> openEasy1(WidgetTester tester, {Map<String, Object> prefs = const {}}) async {
     SharedPreferences.setMockInitialValues(prefs);
     audio = FakeAudioEngine();

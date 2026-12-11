@@ -164,28 +164,24 @@ void main() {
     });
   });
 
-  group('desbloqueo', () {
-    test('con el progreso vacío solo el nivel 1 de cada dificultad está disponible', () {
+  group('estado de los niveles', () {
+    test('con el progreso vacío ningún nivel está bloqueado', () {
       final progress = Progress();
       for (final difficulty in Difficulty.values) {
-        final list = levelsFile.levels[difficulty]!;
-        expect(levelStatus(list[0], levelsFile, progress), LevelStatus.available);
-        for (final level in list.skip(1)) {
-          expect(levelStatus(level, levelsFile, progress), LevelStatus.locked);
+        for (final level in levelsFile.levels[difficulty]!) {
+          expect(levelStatus(level, levelsFile, progress), LevelStatus.available);
         }
       }
     });
 
-    test('completar el nivel n desbloquea el n+1 de la misma dificultad', () {
+    test('completar un nivel solo cambia su estado', () {
       final progress = Progress({
         easy1.id: LevelProgress(fp: boardFingerprint(easy1.board), completed: true),
       });
       expect(levelStatus(easy1, levelsFile, progress), LevelStatus.completed);
       expect(levelStatus(easy2, levelsFile, progress), LevelStatus.available);
       final easy3 = levelsFile.levels[Difficulty.easy]![2];
-      expect(levelStatus(easy3, levelsFile, progress), LevelStatus.locked);
-      final medium2 = levelsFile.levels[Difficulty.medium]![1];
-      expect(levelStatus(medium2, levelsFile, progress), LevelStatus.locked);
+      expect(levelStatus(easy3, levelsFile, progress), LevelStatus.available);
       expect(completedCount(Difficulty.easy, levelsFile, progress), 1);
       expect(completedCount(Difficulty.medium, levelsFile, progress), 0);
     });
