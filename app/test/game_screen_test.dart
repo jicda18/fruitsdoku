@@ -89,6 +89,24 @@ void main() {
     expect(find.byKey(const ValueKey('conflict-0')), findsNothing);
   });
 
+  testWidgets('el conflicto muestra la X de esquina y desaparece al resolverlo', (tester) async {
+    await start(tester);
+    await openLevel(tester, easy1);
+    final last = easy1.size - 1;
+
+    await placeAvocado(tester, 0);
+    expect(find.byKey(const ValueKey('conflict-badge-0')), findsNothing);
+    await placeAvocado(tester, last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('conflict-badge-0')), findsOneWidget);
+    expect(find.byKey(ValueKey('conflict-badge-$last')), findsOneWidget);
+
+    await tester.tap(cell(last));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('conflict-badge-0')), findsNothing);
+    expect(find.byKey(ValueKey('conflict-badge-$last')), findsNothing);
+  });
+
   testWidgets('colocar la solución de easy-01 muestra el diálogo y lo marca como completado', (
     tester,
   ) async {

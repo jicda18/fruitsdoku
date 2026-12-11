@@ -11,6 +11,8 @@ import '../theme/palette.dart';
 const _maxBoardSide = 600.0;
 const _boardRadius = 16.0;
 const _colorDuration = Duration(milliseconds: 150);
+const _popDuration = Duration(milliseconds: 250);
+const _shakeDuration = Duration(milliseconds: 300);
 
 // Hueco entre celdas según el tamaño del tablero.
 double boardGap(int size) => size <= 8 ? 3 : 2;
@@ -75,7 +77,7 @@ class BoardView extends StatelessWidget {
   }
 }
 
-class _Cell extends StatelessWidget {
+class _Cell extends StatefulWidget {
   const _Cell({
     required this.index,
     required this.side,
@@ -93,11 +95,39 @@ class _Cell extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<_Cell> createState() => _CellState();
+}
+
+class _CellState extends State<_Cell> with SingleTickerProviderStateMixin {
+  // Sacudida del aguacate al entrar en conflicto.
+  late final AnimationController _shake = AnimationController(
+    vsync: this,
+    duration: _shakeDuration,
+  );
+
+  @override
+  void didUpdateWidget(_Cell old) {
+    super.didUpdateWidget(old);
+    if (widget.conflict && !old.conflict && widget.mark == CellMark.avocado) {
+      _shake.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _shake.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final index = widget.index;
+    final side = widget.side;
+    final conflict = widget.conflict;
     final theme = Theme.of(context);
     final red = conflictColor(theme.brightness);
     final crossColor = theme.brightness == Brightness.dark ? Colors.white54 : Colors.black38;
-    final content = switch (mark) {
+    final content = switch (widget.mark) {
       CellMark.empty => const SizedBox.shrink(),
       CellMark.cross => Icon(
         Icons.close_rounded,
@@ -105,30 +135,80 @@ class _Cell extends StatelessWidget {
         color: crossColor,
         size: side * 0.5,
       ),
-      CellMark.avocado => Padding(
+      CellMark.avocado => _PopIn(
         key: ValueKey('avocado-$index'),
-        padding: EdgeInsets.all(side * 0.1),
-        child: SvgPicture.asset('assets/avocado.svg'),
+        child: AnimatedBuilder(
+          animation: _shake,
+          builder: (context, child) => Transform.translate(
+            // Tres vaivenes que se amortiguan.
+            offset: Offset(
+              math.sin(_shake.value * math.pi * 6) * (1 - _shake.value) * side * 0.08,
+              0,
+            ),
+            child: child,
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(side * 0.1),
+            child: SvgPicture.asset(conflict ? 'assets/avocado_sad.svg' : 'assets/avocado.svg'),
+          ),
+        ),
       ),
     };
 
     return GestureDetector(
       key: ValueKey('cell-$index'),
       behavior: HitTestBehavior.opaque,
-      onTap: onTap,
+      onTap: widget.onTap,
       child: AnimatedContainer(
         duration: _colorDuration,
         width: side,
         height: side,
         decoration: BoxDecoration(
-          color: conflict ? Color.lerp(color, red, 0.45) : color,
+          color: conflict ? Color.lerp(widget.color, red, 0.45) : widget.color,
           borderRadius: BorderRadius.circular(side * 0.18),
           border: Border.all(color: conflict ? red : Colors.transparent, width: 2.5),
         ),
         child: conflict
-            ? KeyedSubtree(key: ValueKey('conflict-$index'), child: Center(child: content))
+            ? KeyedSubtree(
+                key: ValueKey('conflict-$index'),
+                child: Stack(
+                  children: [
+                    Center(child: content),
+                    // X roja pequeña en la esquina, para no tapar el aguacate.
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: Icon(
+                        Icons.close_rounded,
+                        key: ValueKey('conflict-badge-$index'),
+                        color: red,
+                        size: side * 0.3,
+                        shadows: [Shadow(color: theme.colorScheme.surface, blurRadius: 3)],
+                      ),
+                    ),
+                  ],
+                ),
+              )
             : Center(child: content),
       ),
+    );
+  }
+}
+
+// Aparición con escala al colocar un aguacate.
+class _PopIn extends StatelessWidget {
+  const _PopIn({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: _popDuration,
+      curve: Curves.easeOutBack,
+      builder: (context, value, child) => Transform.scale(scale: value, child: child),
+      child: child,
     );
   }
 }
