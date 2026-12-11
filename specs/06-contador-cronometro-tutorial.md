@@ -82,9 +82,11 @@ class GameController extends ChangeNotifier {
   bool get running;
 
   void resumeClock();   // no hace nada si ya corre o si está resuelto
-  void pauseClock();    // acumula el tramo y guarda el progreso
+  void pauseClock();    // acumula el tramo y guarda el progreso si hay partida
 }
 ```
+
+- `pauseClock` solo guarda si hay partida: el nivel venía guardado o ya se tocó una celda. Abrir un nivel y salir sin tocar nada no lo deja «en curso» en la lista, y el tiempo de solo mirar se pierde.
 
 - La hora se lee con `clock.now()` del paquete `clock`, que `testWidgets` controla con su reloj falso. Se añade `clock` a las dependencias directas.
 - `tap` guarda el tiempo junto con las celdas. Al ganar, el reloj se para y `elapsed` queda fijo para el diálogo.
@@ -263,6 +265,7 @@ app/
 - **Sí:** `elapsedMs` como campo opcional de `fruitsdoku.progress.v1`, sin subir la versión. Es compatible hacia atrás y no borra el progreso de nadie.
 - **No:** `progress.v2` con migración, ni una clave aparte para los tiempos. Más código sin ganancia.
 - **Sí:** «Reiniciar» pone el tiempo a 0:00. Reiniciar es empezar de nuevo.
+- **Sí:** `pauseClock` guarda solo si hay partida. Evita que abrir un nivel y salir lo marque «en curso» (decisión tomada durante la implementación).
 - **Sí:** guardar el tiempo solo en cada toque, al reiniciar y al pausar. Guardar cada segundo escribiría en `shared_preferences` sin parar. Si la app muere sin pasar por `paused`, se pierden como mucho los segundos desde el último toque.
 - **Sí:** el cronómetro se puede ocultar tocándolo. Decisión del usuario: no añade botones a un AppBar que ya tiene cuatro.
 - **Sí:** oculto sigue contando y el tiempo sale en la victoria. Ocultarlo quita presión, no la medida.

@@ -41,6 +41,7 @@ class _GameScreenState extends State<GameScreen> {
   late final GameController _game = GameController(
     widget.level,
     initialCells: _progress.initialCellsFor(widget.level),
+    initialElapsed: _progress.initialElapsedFor(widget.level),
     progress: _progress,
   )..addListener(_onGameChanged);
 
