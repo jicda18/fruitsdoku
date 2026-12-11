@@ -1,6 +1,6 @@
 # SPEC 06 — Contador de aguacates, cronómetro y tutorial
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 02, SPEC 03, SPEC 05
 > **Fecha:** 2026-12-11
 > **Objetivo:** Mostrar en la partida cuántos aguacates hay colocados frente al total y un cronómetro ocultable que se guarda con la partida, y añadir un tutorial de reglas en páginas deslizables accesible desde el inicio.
