@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../logic/board_rules.dart';
 import '../state/game_controller.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 
 const _maxBoardSide = 600.0;
@@ -108,7 +109,10 @@ class _CellState extends State<_Cell> with SingleTickerProviderStateMixin {
   @override
   void didUpdateWidget(_Cell old) {
     super.didUpdateWidget(old);
-    if (widget.conflict && !old.conflict && widget.mark == CellMark.avocado) {
+    if (widget.conflict &&
+        !old.conflict &&
+        widget.mark == CellMark.avocado &&
+        !reduceMotion(context)) {
       _shake.forward(from: 0);
     }
   }
@@ -160,7 +164,7 @@ class _CellState extends State<_Cell> with SingleTickerProviderStateMixin {
       behavior: HitTestBehavior.opaque,
       onTap: widget.onTap,
       child: AnimatedContainer(
-        duration: _colorDuration,
+        duration: motionDuration(context, _colorDuration),
         width: side,
         height: side,
         decoration: BoxDecoration(
@@ -203,6 +207,7 @@ class _PopIn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (reduceMotion(context)) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: _popDuration,

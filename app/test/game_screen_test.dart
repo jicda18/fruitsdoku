@@ -107,6 +107,23 @@ void main() {
     expect(find.byKey(ValueKey('conflict-badge-$last')), findsNothing);
   });
 
+  testWidgets('con reducir movimiento, colocar y entrar en conflicto no deja animaciones', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await start(tester);
+    await openLevel(tester, easy1);
+
+    await placeAvocado(tester, 0);
+    expect(tester.hasRunningAnimations, isFalse);
+    await placeAvocado(tester, easy1.size - 1);
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.byKey(const ValueKey('conflict-badge-0')), findsOneWidget);
+  });
+
   testWidgets('colocar la solución de easy-01 muestra el diálogo y lo marca como completado', (
     tester,
   ) async {
