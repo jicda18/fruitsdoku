@@ -1,17 +1,16 @@
-import { CreateRandom } from "./common/Random.js";
-import { ValidateBoard } from "./common/ValidateBoard.js";
-import { GenerateBoard } from "./generator/GenerateBoard.js";
+import { FindSolutions } from "./common/FindSolutions.js";
+import { LogicSolver } from "./generator/LogicSolver.js";
 
-// Prueba manual: ValidateBoard devuelve true sobre 100 tableros generados.
-const rng = CreateRandom(1);
-let valid = 0;
-for (let i = 0; i < 100; i++) {
-  const size = 6 + (i % 5);
-  if (ValidateBoard(GenerateBoard(size, rng))) valid++;
-}
-console.log(`válidos: ${valid}/100`);
+// Tablero fácil hecho a mano (solución 1,3,5,0,2,4): cada región se reduce
+// a un solo candidato tras colocar la ficha anterior.
+const easy = [
+  [1, 0, 2, 2, 2, 2],
+  [1, 1, 1, 1, 2, 2],
+  [3, 3, 3, 3, 3, 2],
+  [3, 4, 4, 4, 4, 4],
+  [4, 4, 4, 5, 5, 5],
+  [5, 5, 5, 5, 5, 5],
+].flat();
 
-const sample = GenerateBoard(8, CreateRandom(3));
-for (let row = 0; row < 8; row++) {
-  console.log(sample.slice(row * 8, row * 8 + 8).join(" "));
-}
+console.log("FindSolutions:", JSON.stringify(FindSolutions(easy)));
+console.log("LogicSolver:", JSON.stringify(LogicSolver(easy)));
