@@ -1,0 +1,13 @@
+# Pantalla de carga. Regenerar con: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFF8EC"
+  image: assets/branding/splash.png
+  color_dark: "#1E1B16"
+  image_dark: assets/branding/splash.png
+  # En Android 12+ el sistema muestra el icono de la app sobre este color.
+  android_12:
+    color: "#FFF8EC"
+    color_dark: "#1E1B16"
+  android: true
+  ios: true
+  web: true

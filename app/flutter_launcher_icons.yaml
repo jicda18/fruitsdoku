@@ -1,0 +1,21 @@
+# Icono de la app. Regenerar con: dart run flutter_launcher_icons
+# (después de pnpm render-icons si cambia el arte de assets/branding/).
+# Ojo: la herramienta cambia por error en ios/Runner.xcodeproj/project.pbxproj
+# ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS de YES a AppIcon.
+# Hay que descartar ese cambio: git checkout -- ios/Runner.xcodeproj/project.pbxproj
+flutter_launcher_icons:
+  image_path: "assets/branding/icon.png"
+  android: true
+  min_sdk_android: 21
+  adaptive_icon_background: "#8FC95A"
+  adaptive_icon_foreground: "assets/branding/icon_foreground.png"
+  # El primer plano ya deja su margen de zona segura.
+  adaptive_icon_foreground_inset: 0
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#8FC95A"
+  web:
+    generate: true
+    image_path: "assets/branding/icon.png"
+    background_color: "#FFF8EC"
+    theme_color: "#5B8C2A"
