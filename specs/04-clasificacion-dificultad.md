@@ -224,27 +224,27 @@ interface PoolFile {
 
 ## Criterios de aceptación
 
-- [ ] `pnpm build` termina sin errores de tipos.
-- [ ] `pnpm generate` termina con código 0 en menos de 30 minutos en la máquina de desarrollo y escribe `levels/levels.json` y `levels/pool.json`.
-- [ ] Ejecutar `pnpm generate --seed 1` dos veces produce los dos archivos idénticos byte a byte.
-- [ ] `levels/levels.json` tiene `version: 1`, `seed: 1` y 30 niveles en cada dificultad, todos con un `score` entero.
-- [ ] Todos los niveles `easy` son de 6×6 o 7×7, todos los `medium` de 8×8 o 9×9 y todos los `hard` de 9×9 o 10×10.
-- [ ] Cada dificultad tiene al menos 10 niveles de cada uno de sus dos tamaños.
-- [ ] Todos los niveles `hard` tienen `maxTechnique === 3` según `LogicSolver`.
-- [ ] Dentro de cada dificultad, `score` no decrece.
-- [ ] Todos los `score` de `easy` son menores que `THRESHOLDS.medium` y todos los de `hard` son mayores o iguales que `THRESHOLDS.hard`.
-- [ ] `levels/pool.json` tiene `version: 1`, la misma `seed` y al menos un tablero, y ninguno de sus tableros está en `levels.json`.
-- [ ] `pnpm verify-levels` sale con código 0 sobre los archivos versionados.
-- [ ] Si se cambia a mano el `score` de un nivel de `levels.json`, `pnpm verify-levels` sale con código 1 y nombra ese nivel.
-- [ ] Si se cambia a mano el `difficulty` de un tablero de `pool.json`, `pnpm verify-levels` sale con código 1 y lo señala.
-- [ ] `pnpm calibrate-levels` imprime, para cada tamaño de 6 a 10, los percentiles de `score`, el porcentaje con técnica 3 y el porcentaje que necesita adivinar.
-- [ ] Los valores finales de `WEIGHTS` y `THRESHOLDS` están anotados en la sección de decisiones de esta spec.
-- [ ] `app/assets/levels.json` es idéntico a `levels/levels.json`.
-- [ ] `flutter test` pasa, incluidos los tres casos nuevos de `score` en `levels_test.dart`.
-- [ ] `flutter analyze` no da avisos.
-- [ ] `src/common/FindSolutions.ts`, `src/common/ValidateBoard.ts` y `src/common/CountSolutions.ts` no tienen cambios.
-- [ ] Los comentarios del código nuevo están en español.
-- [ ] `CLAUDE.md` documenta `pnpm calibrate-levels`, `levels/pool.json` y la clasificación por puntuación.
+- [x] `pnpm build` termina sin errores de tipos.
+- [x] `pnpm generate` termina con código 0 en menos de 30 minutos en la máquina de desarrollo y escribe `levels/levels.json` y `levels/pool.json`.
+- [x] Ejecutar `pnpm generate --seed 1` dos veces produce los dos archivos idénticos byte a byte.
+- [x] `levels/levels.json` tiene `version: 1`, `seed: 1` y 30 niveles en cada dificultad, todos con un `score` entero.
+- [x] Todos los niveles `easy` son de 6×6 o 7×7, todos los `medium` de 8×8 o 9×9 y todos los `hard` de 9×9 o 10×10.
+- [x] Cada dificultad tiene al menos 10 niveles de cada uno de sus dos tamaños.
+- [x] Todos los niveles `hard` tienen `maxTechnique === 3` según `LogicSolver`.
+- [x] Dentro de cada dificultad, `score` no decrece.
+- [x] Todos los `score` de `easy` son menores que `THRESHOLDS.medium` y todos los de `hard` son mayores o iguales que `THRESHOLDS.hard`.
+- [x] `levels/pool.json` tiene `version: 1`, la misma `seed` y al menos un tablero, y ninguno de sus tableros está en `levels.json`.
+- [x] `pnpm verify-levels` sale con código 0 sobre los archivos versionados.
+- [x] Si se cambia a mano el `score` de un nivel de `levels.json`, `pnpm verify-levels` sale con código 1 y nombra ese nivel.
+- [x] Si se cambia a mano el `difficulty` de un tablero de `pool.json`, `pnpm verify-levels` sale con código 1 y lo señala.
+- [x] `pnpm calibrate-levels` imprime, para cada tamaño de 6 a 10, los percentiles de `score`, el porcentaje con técnica 3 y el porcentaje que necesita adivinar.
+- [x] Los valores finales de `WEIGHTS` y `THRESHOLDS` están anotados en la sección de decisiones de esta spec.
+- [x] `app/assets/levels.json` es idéntico a `levels/levels.json`.
+- [x] `flutter test` pasa, incluidos los tres casos nuevos de `score` en `levels_test.dart`.
+- [x] `flutter analyze` no da avisos.
+- [x] `src/common/FindSolutions.ts`, `src/common/ValidateBoard.ts` y `src/common/CountSolutions.ts` no tienen cambios.
+- [x] Los comentarios del código nuevo están en español.
+- [x] `CLAUDE.md` documenta `pnpm calibrate-levels`, `levels/pool.json` y la clasificación por puntuación.
 
 ## Decisiones
 
