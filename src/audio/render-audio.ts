@@ -1,8 +1,14 @@
 // Punto de entrada de `pnpm render-audio`: lee audio/sources.json y escribe en
 // app/assets/audio/ cada efecto y la música, además de CREDITS.txt.
-// Las entradas con `synth` se sintetizan aquí, sin dependencias, como WAV mono
-// de 44,1 kHz y 16 bits. Mismo manifiesto → archivos idénticos byte a byte.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// Las entradas con `source` se recortan, normalizan (loudnorm) y convierten con
+// ffmpeg; las entradas con `synth` se sintetizan aquí como WAV mono de 44,1 kHz
+// y 16 bits. Los efectos salen en .wav y la música en .m4a (AAC, 128 kbps).
+// Mismo manifiesto → archivos idénticos byte a byte.
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const ROOT = new URL("../../", import.meta.url);
 const MANIFEST = new URL("audio/sources.json", ROOT);
@@ -181,7 +187,58 @@ const encodeWav = (samples: Float64Array): Buffer => {
 // Volumen RMS objetivo: la música queda por debajo de los efectos.
 const TARGET_RMS = { sfx: 0.2, music: 0.12 } as const;
 
-const outputName = (entry: Entry): string => `${entry.id}.wav`;
+const outputName = (entry: Entry): string =>
+  `${entry.id}.${entry.kind === "music" ? "m4a" : "wav"}`;
+
+// Sonoridad objetivo de loudnorm (LUFS), coherente con TARGET_RMS.
+const TARGET_LUFS = { sfx: -16, music: -20 } as const;
+
+// Opciones que quitan metadatos variables (versión, fecha) de la salida.
+const BITEXACT = ["-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact"];
+
+const runFfmpeg = (args: string[]): string => {
+  const result = spawnSync("ffmpeg", ["-hide_banner", "-nostdin", "-y", ...args], {
+    encoding: "utf8",
+  });
+  if (result.status !== 0) {
+    throw new Error(`ffmpeg falló: ${result.stderr.trim().split("\n").slice(-3).join(" | ")}`);
+  }
+  return result.stderr;
+};
+
+// Recorta, normaliza en dos pasadas (loudnorm lineal) y convierte `input` en `output`.
+const convert = (input: string, output: string, entry: Entry): void => {
+  const trim = entry.trim ? ["-ss", String(entry.trim.start), "-to", String(entry.trim.end)] : [];
+  const lufs = TARGET_LUFS[entry.kind];
+  const base = `loudnorm=I=${lufs}:TP=-1.5:LRA=11`;
+  // Primera pasada: medir.
+  const log = runFfmpeg(["-i", input, ...trim, "-af", `${base}:print_format=json`, "-f", "null", "-"]);
+  const json = /\{[^{}]*"input_i"[^{}]*\}/.exec(log);
+  if (!json) throw new Error("loudnorm no devolvió medidas");
+  const m = JSON.parse(json[0]) as Record<string, string>;
+  const filter =
+    `${base}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}` +
+    `:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
+  // Segunda pasada: aplicar y codificar.
+  const codec =
+    entry.kind === "music"
+      ? ["-ac", "2", "-c:a", "aac", "-b:a", "128k"]
+      : ["-ac", "1", "-c:a", "pcm_s16le"];
+  runFfmpeg(["-i", input, ...trim, "-af", filter, "-ar", String(SAMPLE_RATE), ...codec, ...BITEXACT, output]);
+};
+
+// Comprueba que ffmpeg está en el PATH; si no, explica cómo instalarlo.
+const requireFfmpeg = (): void => {
+  const probe = spawnSync("ffmpeg", ["-version"], { encoding: "utf8" });
+  if (probe.error || probe.status !== 0) {
+    console.error(
+      "No se encontró ffmpeg en el PATH. pnpm render-audio lo necesita para convertir los audios.\n" +
+        "Instálalo con `winget install ffmpeg` (Windows), `brew install ffmpeg` (macOS)\n" +
+        "o el gestor de paquetes de tu sistema, y abre una terminal nueva.",
+    );
+    process.exit(1);
+  }
+};
 
 // Una línea de créditos por archivo.
 const creditLine = (entry: Entry): string => {
@@ -199,21 +256,37 @@ if (manifest.version !== 1) {
   process.exit(1);
 }
 
+requireFfmpeg();
 mkdirSync(OUT, { recursive: true });
+const temp = mkdtempSync(join(tmpdir(), "render-audio-"));
 let failed = false;
 for (const entry of manifest.entries) {
   try {
     if (entry.source && entry.synth) throw new Error("lleva source y synth a la vez");
-    if (!entry.synth) throw new Error("las entradas con source aún no se admiten");
-    const samples = synthesize(entry.synth);
-    normalize(samples, TARGET_RMS[entry.kind]);
-    writeFileSync(new URL(outputName(entry), OUT), encodeWav(samples));
-    console.log(`${outputName(entry)} (${(samples.length / SAMPLE_RATE).toFixed(2)} s)`);
+    const output = fileURLToPath(new URL(outputName(entry), OUT));
+    if (entry.source) {
+      convert(fileURLToPath(new URL(entry.source.file, ROOT)), output, entry);
+    } else if (entry.synth) {
+      const samples = synthesize(entry.synth);
+      normalize(samples, TARGET_RMS[entry.kind]);
+      if (entry.kind === "music") {
+        // La música sintetizada pasa también por ffmpeg para salir en .m4a.
+        const wav = join(temp, `${entry.id}.wav`);
+        writeFileSync(wav, encodeWav(samples));
+        convert(wav, output, entry);
+      } else {
+        writeFileSync(output, encodeWav(samples));
+      }
+    } else {
+      throw new Error("no lleva source ni synth");
+    }
+    console.log(outputName(entry));
   } catch (error) {
     console.error(`No se pudo generar ${entry.id}: ${(error as Error).message}`);
     failed = true;
   }
 }
+rmSync(temp, { recursive: true, force: true });
 
 const credits = [
   "Fruitsdoku: créditos de los audios",

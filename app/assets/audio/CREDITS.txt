@@ -10,4 +10,4 @@ conflict.wav: sintetizado con pnpm render-audio (CC0 1.0)
 victory.wav: sintetizado con pnpm render-audio (CC0 1.0)
 tap.wav: sintetizado con pnpm render-audio (CC0 1.0)
 locked.wav: sintetizado con pnpm render-audio (CC0 1.0)
-music.wav: sintetizado con pnpm render-audio (CC0 1.0)
+music.m4a: MintoDog (CC0 1.0), https://opengameart.org/node/185146
