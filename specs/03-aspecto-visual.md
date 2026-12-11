@@ -1,6 +1,6 @@
 # SPEC 03 — Aspecto visual lúdico, modo oscuro e identidad de la app
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 02
 > **Fecha:** 2026-12-11
 > **Objetivo:** Dar a la app Flutter de `app/` un estilo lúdico y frutal en las 3 pantallas y el diálogo de victoria, con fuentes propias, modo oscuro con interruptor, animaciones sutiles, icono de la app y pantalla de carga.
