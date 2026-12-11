@@ -250,29 +250,29 @@ app/
 
 ## Criterios de aceptación
 
-- [ ] `flutter analyze` en `app/` no da errores ni avisos.
-- [ ] `flutter test` en `app/` pasa todos los tests.
-- [ ] `flutter build apk` y `flutter build web` terminan con éxito.
-- [ ] Los tests de SPEC 02 y SPEC 03 pasan sin más cambio que inyectar `FakeAudioEngine`.
-- [ ] `pnpm render-audio` genera los 7 `.wav`, `music.m4a` y `CREDITS.txt` en `app/assets/audio/`, y ejecutarlo dos veces no cambia los archivos.
-- [ ] Sin `ffmpeg` en el PATH, `pnpm render-audio` sale con código 1 y explica cómo instalarlo.
-- [ ] Cada entrada de `audio/sources.json` tiene `source` con `url`, `author` y `license` CC0, o tiene `synth`.
-- [ ] `CREDITS.txt` aparece en la pantalla de licencias de la app.
-- [ ] `music.m4a` pesa menos de 3 MB y cada efecto dura menos de 1,5 s (la victoria, menos de 3 s).
-- [ ] Hay tests de que una clave `fruitsdoku.audio.v1` ausente o inválida da efectos y música activos, y de que los cambios se guardan.
-- [ ] Los botones `sfx-toggle` y `music-toggle` están en el inicio, la lista y el juego (hay un widget test).
-- [ ] Hay widget tests de los efectos `cross`, `place`, `clear`, `conflict`, `victory`, `tap` y `locked` en sus eventos.
-- [ ] Con los efectos desactivados no suena ningún efecto ni hay vibración (hay un widget test).
-- [ ] Al ganar, la música baja a `duckedVolume` y vuelve a `musicVolume` tras `duckDuration` (hay un test).
-- [ ] Al pasar a segundo plano la música se pausa, y al volver se reanuda solo si está activa (hay un test).
-- [ ] Al cerrar la app (o recargar la pestaña en Web) se conservan las preferencias de audio.
+- [x] `flutter analyze` en `app/` no da errores ni avisos.
+- [x] `flutter test` en `app/` pasa todos los tests.
+- [x] `flutter build apk` y `flutter build web` terminan con éxito.
+- [x] Los tests de SPEC 02 y SPEC 03 pasan sin más cambio que inyectar `FakeAudioEngine`.
+- [x] `pnpm render-audio` genera los 7 `.wav`, `music.m4a` y `CREDITS.txt` en `app/assets/audio/`, y ejecutarlo dos veces no cambia los archivos.
+- [x] Sin `ffmpeg` en el PATH, `pnpm render-audio` sale con código 1 y explica cómo instalarlo.
+- [x] Cada entrada de `audio/sources.json` tiene `source` con `url`, `author` y `license` CC0, o tiene `synth`.
+- [x] `CREDITS.txt` aparece en la pantalla de licencias de la app.
+- [x] `music.m4a` pesa menos de 3 MB y cada efecto dura menos de 1,5 s (la victoria, menos de 3 s).
+- [x] Hay tests de que una clave `fruitsdoku.audio.v1` ausente o inválida da efectos y música activos, y de que los cambios se guardan.
+- [x] Los botones `sfx-toggle` y `music-toggle` están en el inicio, la lista y el juego (hay un widget test).
+- [x] Hay widget tests de los efectos `cross`, `place`, `clear`, `conflict`, `victory`, `tap` y `locked` en sus eventos.
+- [x] Con los efectos desactivados no suena ningún efecto ni hay vibración (hay un widget test).
+- [x] Al ganar, la música baja a `duckedVolume` y vuelve a `musicVolume` tras `duckDuration` (hay un test).
+- [x] Al pasar a segundo plano la música se pausa, y al volver se reanuda solo si está activa (hay un test).
+- [x] Al cerrar la app (o recargar la pestaña en Web) se conservan las preferencias de audio.
 - [ ] En Android, cada evento de la tabla suena y la vibración se nota al poner un aguacate, en conflicto y al ganar (comprobación humana).
 - [ ] La música suena en bucle sin un corte molesto al volver a empezar (comprobación humana).
 - [ ] En Chrome, la música empieza con el primer toque y los efectos suenan sin retraso perceptible (comprobación humana).
-- [ ] `lib/logic/`, `lib/models/`, `src/common/`, `src/generator/` y `levels/levels.json` no cambian.
-- [ ] Las claves `fruitsdoku.progress.v1` y `fruitsdoku.theme.v1` y sus formatos no cambian.
-- [ ] Los comentarios del código nuevo están en español.
-- [ ] `CLAUDE.md` documenta `pnpm render-audio`, el requisito de `ffmpeg`, `audio/` y la clave `fruitsdoku.audio.v1`.
+- [x] `lib/logic/`, `lib/models/`, `src/common/`, `src/generator/` y `levels/levels.json` no cambian.
+- [x] Las claves `fruitsdoku.progress.v1` y `fruitsdoku.theme.v1` y sus formatos no cambian.
+- [x] Los comentarios del código nuevo están en español.
+- [x] `CLAUDE.md` documenta `pnpm render-audio`, el requisito de `ffmpeg`, `audio/` y la clave `fruitsdoku.audio.v1`.
 
 ## Decisiones
 
