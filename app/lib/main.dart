@@ -80,6 +80,7 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
     listenable: _theme,
     builder: (context, _) => MaterialApp(
       title: 'Fruitsdoku',
+      debugShowCheckedModeBanner: false,
       theme: _lightTheme,
       darkTheme: _darkTheme,
       themeMode: _theme.themeMode,

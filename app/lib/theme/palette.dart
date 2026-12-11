@@ -17,19 +17,20 @@ const regionColorsLight = <Color>[
   Color(0xFFF3B6D6), // pitaya
 ];
 
-// Paleta de regiones para el tema oscuro: los mismos tonos, más oscuros y
-// apagados para no deslumbrar sobre el fondo oscuro.
+// Paleta de regiones para el tema oscuro: los mismos tonos con luminosidad
+// media y más saturación, para que se distingan entre sí y destaquen sobre el
+// fondo oscuro sin deslumbrar.
 const regionColorsDark = <Color>[
-  Color(0xFF8C4A45), // fresa
-  Color(0xFF8A7330), // plátano
-  Color(0xFF3F7A55), // menta
-  Color(0xFF3E6690), // arándano claro
-  Color(0xFF6E4F8C), // uva
-  Color(0xFF94603A), // melocotón
-  Color(0xFF61782F), // lima
-  Color(0xFF2F7A7E), // turquesa
-  Color(0xFF7A6248), // nuez
-  Color(0xFF8C4F70), // pitaya
+  Color(0xFFC8605A), // fresa
+  Color(0xFFCFA93A), // plátano
+  Color(0xFF4FA878), // menta
+  Color(0xFF5588CC), // arándano claro
+  Color(0xFF956BC6), // uva
+  Color(0xFFD9844A), // melocotón
+  Color(0xFF8DB03C), // lima
+  Color(0xFF3AA8AE), // turquesa
+  Color(0xFFAA8A62), // nuez
+  Color(0xFFC86AA0), // pitaya
 ];
 
 // Color de cada dificultad.
