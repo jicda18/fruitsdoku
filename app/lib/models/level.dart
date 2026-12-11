@@ -1,7 +1,7 @@
-// Modelo de los niveles generados en SPEC 01 (levels/levels.json, versión 1).
+// Modelo de los niveles (levels/<dificultad>.json, versión 2; SPEC 07).
 
 // Dificultades; los nombres coinciden con las claves del JSON.
-enum Difficulty { easy, medium, hard }
+enum Difficulty { easy, medium, hard, superHard }
 
 // Error de formato al leer el archivo de niveles.
 class LevelsFormatException implements Exception {
@@ -24,64 +24,80 @@ class Level {
     this.score,
   });
 
-  final String id; // "easy-01" … "hard-30"
+  final String id; // huella del tablero, 8 dígitos hexadecimales
   final Difficulty difficulty;
-  final int index; // 0..29, posición dentro de su dificultad
-  final int size; // 6..10
+  final int index; // posición dentro de su dificultad (orden por puntuación)
+  final int size; // 6..12
   final List<int> board; // plano, fila mayor, ids de región 0..size-1
   final List<int> solution; // columna por fila (no se usa para validar)
   final int steps;
-  final int? score; // puntuación de dificultad (SPEC 04); opcional y no se muestra
+  final int?
+  score; // puntuación de dificultad (SPEC 04); opcional y no se muestra
 }
 
-// Contenido completo del archivo de niveles.
+// Contenido completo de los niveles: un archivo por dificultad.
 class LevelsFile {
-  const LevelsFile({required this.seed, required this.levels});
+  LevelsFile({required this.levels})
+    : _byId = {
+        for (final list in levels.values)
+          for (final level in list) level.id: level,
+      };
 
-  static const supportedVersion = 1;
+  static const supportedVersion = 2;
 
-  final int seed;
   final Map<Difficulty, List<Level>> levels;
+  final Map<String, Level> _byId;
 
   // Busca un nivel por id; devuelve null si no existe.
-  Level? byId(String id) {
-    for (final list in levels.values) {
-      for (final level in list) {
-        if (level.id == id) return level;
-      }
+  Level? byId(String id) => _byId[id];
+
+  // Parsea los JSON ya decodificados, uno por dificultad. Lanza
+  // LevelsFormatException si alguno no es válido.
+  factory LevelsFile.fromJsons(Map<Difficulty, Object?> jsons) {
+    final levels = <Difficulty, List<Level>>{};
+    final ids = <String>{};
+    for (final difficulty in Difficulty.values) {
+      levels[difficulty] = _parseFile(jsons[difficulty], difficulty, ids);
     }
-    return null;
+    return LevelsFile(levels: levels);
   }
 
-  // Parsea el JSON ya decodificado. Lanza LevelsFormatException si no es válido.
-  factory LevelsFile.fromJson(Object? json) {
+  static List<Level> _parseFile(
+    Object? json,
+    Difficulty difficulty,
+    Set<String> ids,
+  ) {
     if (json is! Map<String, dynamic>) {
-      throw LevelsFormatException('la raíz no es un objeto');
+      throw LevelsFormatException(
+        '${difficulty.name}: la raíz no es un objeto',
+      );
     }
     if (json['version'] != supportedVersion) {
-      throw LevelsFormatException('versión no soportada: ${json['version']}');
+      throw LevelsFormatException(
+        '${difficulty.name}: versión no soportada: ${json['version']}',
+      );
     }
-    final seed = json['seed'];
-    final rawLevels = json['levels'];
-    if (seed is! int || rawLevels is! Map<String, dynamic>) {
-      throw LevelsFormatException('faltan "seed" o "levels"');
+    if (json['difficulty'] != difficulty.name) {
+      throw LevelsFormatException(
+        '${difficulty.name}: difficulty no coincide: ${json['difficulty']}',
+      );
     }
-
-    final levels = <Difficulty, List<Level>>{};
-    for (final difficulty in Difficulty.values) {
-      final rawList = rawLevels[difficulty.name];
-      if (rawList is! List) {
-        throw LevelsFormatException('falta la dificultad ${difficulty.name}');
-      }
-      levels[difficulty] = [
-        for (var i = 0; i < rawList.length; i++)
-          _parseLevel(rawList[i], difficulty, i),
-      ];
+    final rawList = json['levels'];
+    if (rawList is! List) {
+      throw LevelsFormatException('${difficulty.name}: falta "levels"');
     }
-    return LevelsFile(seed: seed, levels: levels);
+    return [
+      for (var i = 0; i < rawList.length; i++)
+        _parseLevel(rawList[i], difficulty, i, ids),
+    ];
   }
 
-  static Level _parseLevel(Object? raw, Difficulty difficulty, int index) {
+  static Level _parseLevel(
+    Object? raw,
+    Difficulty difficulty,
+    int index,
+    Set<String> ids,
+  ) {
     if (raw is! Map<String, dynamic>) {
       throw LevelsFormatException('${difficulty.name}[$index] no es un objeto');
     }
@@ -101,6 +117,9 @@ class LevelsFile {
         (score != null && score is! int)) {
       throw LevelsFormatException('${difficulty.name}[$index] mal formado');
     }
+    if (!ids.add(id)) {
+      throw LevelsFormatException('id repetido: $id');
+    }
     return Level(
       id: id,
       difficulty: difficulty,
@@ -113,8 +132,16 @@ class LevelsFile {
     );
   }
 
+  // Convierte «1,2,3» en [1, 2, 3]; devuelve null si no es una lista de enteros.
   static List<int>? _intList(Object? raw) {
-    if (raw is! List || raw.any((item) => item is! int)) return null;
-    return List<int>.unmodifiable(raw.cast<int>());
+    if (raw is! String || raw.isEmpty) return null;
+    final parts = raw.split(',');
+    final values = <int>[];
+    for (final part in parts) {
+      final value = int.tryParse(part);
+      if (value == null) return null;
+      values.add(value);
+    }
+    return List<int>.unmodifiable(values);
   }
 }
