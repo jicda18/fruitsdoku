@@ -2,9 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'screens/home_screen.dart';
+import 'services/audio_engine.dart';
+import 'services/audio_prefs_store.dart';
 import 'services/levels_repository.dart';
 import 'services/progress_store.dart';
 import 'services/theme_store.dart';
+import 'state/audio_controller.dart';
 import 'state/progress_controller.dart';
 import 'state/theme_controller.dart';
 import 'theme/app_theme.dart';
@@ -13,6 +16,7 @@ import 'widgets/loading_view.dart';
 
 void main() {
   registerFontLicenses();
+  registerAudioCredits();
   runApp(FruitsdokuApp(levelsRepository: LevelsRepository(), progressStore: ProgressStore()));
 }
 
@@ -26,11 +30,17 @@ class FruitsdokuApp extends StatefulWidget {
     required this.levelsRepository,
     required this.progressStore,
     ThemeStore? themeStore,
-  }) : themeStore = themeStore ?? ThemeStore();
+    AudioEngine? audioEngine,
+    AudioPrefsStore? audioPrefsStore,
+  }) : themeStore = themeStore ?? ThemeStore(),
+       audioEngine = audioEngine ?? AudioplayersEngine(),
+       audioPrefsStore = audioPrefsStore ?? AudioPrefsStore();
 
   final LevelsRepository levelsRepository;
   final ProgressStore progressStore;
   final ThemeStore themeStore;
+  final AudioEngine audioEngine;
+  final AudioPrefsStore audioPrefsStore;
 
   @override
   State<FruitsdokuApp> createState() => _FruitsdokuAppState();
@@ -38,10 +48,12 @@ class FruitsdokuApp extends StatefulWidget {
 
 class _FruitsdokuAppState extends State<FruitsdokuApp> {
   late final ThemeController _theme = ThemeController(widget.themeStore);
+  late final AudioController _audio = AudioController(widget.audioEngine, widget.audioPrefsStore);
   late final Future<ProgressController> _loading = _load();
 
   Future<ProgressController> _load() async {
     await _theme.load();
+    await _audio.load();
     final levels = await widget.levelsRepository.load();
     return ProgressController.load(levels, widget.progressStore);
   }
@@ -49,12 +61,19 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
   @override
   void dispose() {
     _theme.dispose();
+    _audio.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider.value(value: _theme, child: _loader());
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: _theme),
+        ChangeNotifierProvider.value(value: _audio),
+      ],
+      child: _loader(),
+    );
   }
 
   Widget _loader() {

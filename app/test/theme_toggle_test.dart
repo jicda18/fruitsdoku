@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers.dart';
+import 'support/fake_audio_engine.dart';
 
 ThemeMode appThemeMode(WidgetTester tester) =>
     tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
@@ -92,6 +93,7 @@ void main() {
         key: UniqueKey(),
         levelsRepository: PreloadedLevelsRepository(levels),
         progressStore: ProgressStore(),
+        audioEngine: FakeAudioEngine(),
       ),
     );
     await tester.pumpAndSettle();

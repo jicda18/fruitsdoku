@@ -39,6 +39,7 @@ dependencies:
   flutter_svg: ^2.5.1
   provider: ^6.1.6
   confetti: ^0.8.0
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:
@@ -70,6 +71,7 @@ flutter:
     - assets/avocado_sad.svg
     - assets/fonts/OFL-Baloo2.txt
     - assets/fonts/OFL-Nunito.txt
+    - assets/audio/
 
   fonts:
     - family: Baloo2

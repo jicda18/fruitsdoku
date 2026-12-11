@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers.dart';
+import 'support/fake_audio_engine.dart';
 
 // Repositorio que no termina nunca de cargar, para ver la pantalla de carga.
 class _PendingLevelsRepository extends LevelsRepository {
@@ -21,7 +22,11 @@ class _PendingLevelsRepository extends LevelsRepository {
 Future<void> pumpLoading(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
   await tester.pumpWidget(
-    FruitsdokuApp(levelsRepository: _PendingLevelsRepository(), progressStore: ProgressStore()),
+    FruitsdokuApp(
+      levelsRepository: _PendingLevelsRepository(),
+      progressStore: ProgressStore(),
+      audioEngine: FakeAudioEngine(),
+    ),
   );
   await tester.pump();
   await tester.pump();

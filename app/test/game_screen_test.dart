@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers.dart';
+import 'support/fake_audio_engine.dart';
 
 Finder cell(int index) => find.byKey(ValueKey('cell-$index'));
 
@@ -233,6 +234,7 @@ void main() {
         key: UniqueKey(),
         levelsRepository: PreloadedLevelsRepository(levels),
         progressStore: ProgressStore(),
+        audioEngine: FakeAudioEngine(),
       ),
     );
     await tester.pumpAndSettle();
