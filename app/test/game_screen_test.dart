@@ -1,3 +1,4 @@
+import 'package:confetti/confetti.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fruitsdoku/main.dart';
 import 'package:fruitsdoku/models/level.dart';
@@ -36,6 +37,8 @@ Future<void> placeSolution(WidgetTester tester, Level level) async {
   for (var row = 0; row < level.size; row++) {
     await placeAvocado(tester, row * level.size + level.solution[row]);
   }
+  // El diálogo de victoria llega tras el retardo de la celebración.
+  await tester.pump(victoryDialogDelay);
   await tester.pumpAndSettle();
 }
 
@@ -135,6 +138,44 @@ void main() {
     expect(find.text('Siguiente'), findsOneWidget);
     expect(progressOf(tester).progress.levels[easy1.id]!.completed, isTrue);
     expect(progressOf(tester).progress.levels[easy1.id]!.cells, isNull);
+  });
+
+  testWidgets('con reducir movimiento, el diálogo de victoria sale en el acto y sin confeti', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await start(tester);
+    await openLevel(tester, easy1);
+
+    for (var row = 0; row < easy1.size; row++) {
+      await placeAvocado(tester, row * easy1.size + easy1.solution[row]);
+    }
+    // Sin esperar el retardo: basta con dejar que se monte la ruta del diálogo.
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('¡Nivel completado!'), findsOneWidget);
+    expect(find.byType(ConfettiWidget), findsNothing);
+  });
+
+  testWidgets('sin reducir movimiento, el diálogo espera a la celebración y hay confeti', (
+    tester,
+  ) async {
+    await start(tester);
+    await openLevel(tester, easy1);
+
+    for (var row = 0; row < easy1.size; row++) {
+      await placeAvocado(tester, row * easy1.size + easy1.solution[row]);
+    }
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('¡Nivel completado!'), findsNothing);
+    expect(find.byType(ConfettiWidget), findsOneWidget);
+
+    await tester.pump(victoryDialogDelay);
+    await tester.pumpAndSettle();
+    expect(find.text('¡Nivel completado!'), findsOneWidget);
   });
 
   testWidgets('«Siguiente» abre el siguiente nivel de la misma dificultad', (tester) async {

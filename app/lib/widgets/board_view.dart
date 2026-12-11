@@ -8,6 +8,7 @@ import '../logic/board_rules.dart';
 import '../state/game_controller.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
+import 'victory_overlay.dart';
 
 const _maxBoardSide = 600.0;
 const _boardRadius = 16.0;
@@ -38,10 +39,7 @@ class BoardView extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final side = math.min(
-          _maxBoardSide,
-          math.min(constraints.maxWidth, constraints.maxHeight),
-        );
+        final side = math.min(_maxBoardSide, math.min(constraints.maxWidth, constraints.maxHeight));
         // El padding del contenedor es igual al hueco entre celdas.
         final cellSide = (side - gap * (level.size + 1)) / level.size;
         return Container(
@@ -62,6 +60,8 @@ class BoardView extends StatelessWidget {
                     for (var col = 0; col < level.size; col++)
                       _Cell(
                         index: row * level.size + col,
+                        row: row,
+                        rows: level.size,
                         side: cellSide,
                         color: regionColors[level.board[row * level.size + col]],
                         mark: cells[row * level.size + col],
@@ -81,6 +81,8 @@ class BoardView extends StatelessWidget {
 class _Cell extends StatefulWidget {
   const _Cell({
     required this.index,
+    required this.row,
+    required this.rows,
     required this.side,
     required this.color,
     required this.mark,
@@ -89,6 +91,8 @@ class _Cell extends StatefulWidget {
   });
 
   final int index;
+  final int row;
+  final int rows;
   final double side;
   final Color color;
   final CellMark mark;
@@ -123,6 +127,23 @@ class _CellState extends State<_Cell> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
+  // Rebote de victoria, en cadena por filas, si hay un VictoryOverlay encima.
+  Widget _bounce(BuildContext context, Widget child) {
+    final animation = VictoryOverlay.of(context);
+    if (animation == null) return child;
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(
+          0,
+          -VictoryOverlay.bounceOf(animation, widget.row, widget.rows) * widget.side * 0.3,
+        ),
+        child: child,
+      ),
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final index = widget.index;
@@ -141,19 +162,22 @@ class _CellState extends State<_Cell> with SingleTickerProviderStateMixin {
       ),
       CellMark.avocado => _PopIn(
         key: ValueKey('avocado-$index'),
-        child: AnimatedBuilder(
-          animation: _shake,
-          builder: (context, child) => Transform.translate(
-            // Tres vaivenes que se amortiguan.
-            offset: Offset(
-              math.sin(_shake.value * math.pi * 6) * (1 - _shake.value) * side * 0.08,
-              0,
+        child: _bounce(
+          context,
+          AnimatedBuilder(
+            animation: _shake,
+            builder: (context, child) => Transform.translate(
+              // Tres vaivenes que se amortiguan.
+              offset: Offset(
+                math.sin(_shake.value * math.pi * 6) * (1 - _shake.value) * side * 0.08,
+                0,
+              ),
+              child: child,
             ),
-            child: child,
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(side * 0.1),
-            child: SvgPicture.asset(conflict ? 'assets/avocado_sad.svg' : 'assets/avocado.svg'),
+            child: Padding(
+              padding: EdgeInsets.all(side * 0.1),
+              child: SvgPicture.asset(conflict ? 'assets/avocado_sad.svg' : 'assets/avocado.svg'),
+            ),
           ),
         ),
       ),
