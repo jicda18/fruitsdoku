@@ -8,6 +8,7 @@ import '../state/game_controller.dart';
 import '../state/progress_controller.dart';
 import '../theme/motion.dart';
 import '../widgets/board_view.dart';
+import '../widgets/theme_toggle.dart';
 import '../widgets/victory_overlay.dart';
 
 // Nombre visible de cada dificultad.
@@ -118,6 +119,7 @@ class _GameScreenState extends State<GameScreen> {
                 icon: const Icon(Icons.refresh),
                 onPressed: game.solved ? null : game.restart,
               ),
+              const ThemeToggle(),
             ],
           ),
           body: SafeArea(

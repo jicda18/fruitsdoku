@@ -55,6 +55,24 @@ void main() {
     expect(restored.preference, ThemePreference.dark);
   });
 
+  testWidgets('el botón de tema está en el inicio, la lista y el juego', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await pumpApp(tester);
+    expect(find.byKey(const ValueKey('theme-toggle')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('difficulty-easy')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('theme-toggle')), findsOneWidget);
+    await tapToggle(tester);
+    expect(appThemeMode(tester), ThemeMode.light);
+
+    await tester.tap(find.byKey(const ValueKey('level-easy-01')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('theme-toggle')), findsOneWidget);
+    await tapToggle(tester);
+    expect(appThemeMode(tester), ThemeMode.dark);
+  });
+
   testWidgets('el botón del inicio cambia el tema y se conserva al reabrir la app', (
     tester,
   ) async {
