@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'models/level.dart';
-import 'screens/game_screen.dart';
+import 'screens/home_screen.dart';
 import 'services/levels_repository.dart';
 import 'services/progress_store.dart';
 import 'state/progress_controller.dart';
@@ -48,7 +47,7 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
         }
         return ChangeNotifierProvider.value(
           value: progress,
-          child: _app(const _TemporaryHome()),
+          child: _app(const HomeScreen()),
         );
       },
     );
@@ -59,28 +58,4 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
     theme: ThemeData(colorSchemeSeed: _seedColor),
     home: home,
   );
-}
-
-// Inicio temporal: abre easy-01 directamente. Se sustituye en el paso 8.
-class _TemporaryHome extends StatelessWidget {
-  const _TemporaryHome();
-
-  @override
-  Widget build(BuildContext context) {
-    final levels = context.read<ProgressController>().levelsFile;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Fruitsdoku')),
-      body: Center(
-        child: FilledButton(
-          key: const ValueKey('play-easy-01'),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => GameScreen(level: levels.levels[Difficulty.easy]!.first),
-            ),
-          ),
-          child: const Text('Jugar fácil 1'),
-        ),
-      ),
-    );
-  }
 }
