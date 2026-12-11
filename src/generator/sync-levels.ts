@@ -1,16 +1,20 @@
-// Punto de entrada de `pnpm sync-levels`: copia levels/levels.json a app/assets/levels.json
-// para que la app Flutter lo use como asset. Crea app/assets/ si no existe.
+// Punto de entrada de `pnpm sync-levels`: copia levels/<dificultad>.json a
+// app/assets/levels/ para que la app Flutter los use como assets. Crea la carpeta si no
+// existe.
 import { copyFileSync, mkdirSync } from "node:fs";
-import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { DIFFICULTIES } from "./Difficulty.js";
+import { LevelsPath } from "./LevelsFile.js";
 
-const SOURCE = fileURLToPath(new URL("../../levels/levels.json", import.meta.url));
-const TARGET = fileURLToPath(new URL("../../app/assets/levels.json", import.meta.url));
+const TARGET_DIR = fileURLToPath(new URL("../../app/assets/levels/", import.meta.url));
 
 try {
-  mkdirSync(dirname(TARGET), { recursive: true });
-  copyFileSync(SOURCE, TARGET);
-  console.log(`Copiado ${SOURCE} → ${TARGET}`);
+  mkdirSync(TARGET_DIR, { recursive: true });
+  for (const difficulty of DIFFICULTIES) {
+    const target = `${TARGET_DIR}${difficulty}.json`;
+    copyFileSync(LevelsPath(difficulty), target);
+    console.log(`Copiado ${LevelsPath(difficulty)} → ${target}`);
+  }
 } catch (error) {
   console.error(`No se pudo copiar los niveles: ${(error as Error).message}`);
   process.exit(1);
