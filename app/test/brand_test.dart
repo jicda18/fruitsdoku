@@ -28,10 +28,14 @@ Future<void> pumpLoading(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('el aguacate y el nombre están en el inicio, la lista y el juego', (tester) async {
+  testWidgets('el inicio lleva el nombre bajo el aguacate; la lista y el juego, en la barra', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     await pumpApp(tester);
-    expect(find.byKey(const ValueKey('brand-title')), findsOneWidget);
+    // En el inicio la barra no lleva marca: el nombre va en la cabecera.
+    expect(find.byKey(const ValueKey('brand-title')), findsNothing);
+    expect(find.byKey(const ValueKey('home-title')), findsOneWidget);
     expect(find.text('Fruitsdoku'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('difficulty-easy')));

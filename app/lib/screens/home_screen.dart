@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/level.dart';
 import '../state/progress_controller.dart';
 import '../theme/palette.dart';
-import '../widgets/brand_app_bar.dart';
+import '../widgets/theme_toggle.dart';
 import 'game_screen.dart';
 import 'level_list_screen.dart';
 
@@ -18,7 +18,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressController>();
     return Scaffold(
-      appBar: const BrandAppBar(),
+      // El nombre va en la cabecera; la barra solo lleva el botón de tema.
+      appBar: AppBar(actions: const [ThemeToggle()]),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
@@ -55,10 +56,10 @@ class _Header extends StatelessWidget {
       children: [
         SvgPicture.asset('assets/avocado.svg', width: 96, height: 96),
         const SizedBox(height: 8),
-        // El nombre ya va en la barra; aquí solo el lema.
+        Text('Fruitsdoku', key: const ValueKey('home-title'), style: textTheme.displaySmall),
         Text(
           'Un aguacate por fila, columna y región',
-          style: textTheme.titleMedium,
+          style: textTheme.bodyMedium,
           textAlign: TextAlign.center,
         ),
       ],
