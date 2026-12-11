@@ -56,11 +56,13 @@ class ProgressController extends ChangeNotifier {
   }
 
   // Guarda el tablero y el tiempo en curso de un nivel.
-  void saveCells(Level level, List<CellMark> cells, Duration elapsed) {
+  // Con `notify` falso no avisa a los oyentes: sirve para guardar al cerrar la
+  // pantalla de juego, cuando el árbol de widgets está bloqueado.
+  void saveCells(Level level, List<CellMark> cells, Duration elapsed, {bool notify = true}) {
     progress.levels[level.id] = _entry(
       level,
     ).copyWith(cells: List.of(cells), elapsedMs: elapsed.inMilliseconds);
-    _persist();
+    _persist(notify: notify);
   }
 
   // Marca el nivel como completado y borra su partida en curso y su tiempo.
@@ -74,8 +76,8 @@ class ProgressController extends ChangeNotifier {
   LevelProgress _entry(Level level) =>
       progress.levels[level.id] ?? LevelProgress(fp: boardFingerprint(level.board));
 
-  void _persist() {
-    notifyListeners();
+  void _persist({bool notify = true}) {
+    if (notify) notifyListeners();
     unawaited(store.save(progress));
   }
 }

@@ -12,6 +12,7 @@ import '../state/progress_controller.dart';
 import '../theme/motion.dart';
 import '../widgets/board_view.dart';
 import '../widgets/brand_app_bar.dart';
+import '../widgets/game_hud.dart';
 import '../widgets/victory_overlay.dart';
 
 // Nombre visible de cada dificultad.
@@ -35,7 +36,7 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> {
+class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final ProgressController _progress = context.read<ProgressController>();
   late final AudioController _audio = context.read<AudioController>();
   late final GameController _game = GameController(
@@ -54,6 +55,21 @@ class _GameScreenState extends State<GameScreen> {
   void initState() {
     super.initState();
     _lastCells = _game.cells;
+    WidgetsBinding.instance.addObserver(this);
+    _game.resumeClock();
+  }
+
+  // Con la app en segundo plano el reloj se pausa; al volver se reanuda.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.paused || AppLifecycleState.hidden:
+        _game.pauseClock();
+      case AppLifecycleState.resumed:
+        _game.resumeClock();
+      case AppLifecycleState.inactive || AppLifecycleState.detached:
+        break;
+    }
   }
 
   bool _dialogShown = false;
@@ -62,6 +78,8 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void dispose() {
     _dialogTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _game.pauseClock();
     _game
       ..removeListener(_onGameChanged)
       ..dispose();
@@ -188,12 +206,19 @@ class _GameScreenState extends State<GameScreen> {
           body: SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Center(
-                child: VictoryOverlay(
-                  active: game.solved,
-                  rows: level.size,
-                  child: BoardView(enabled: !game.solved),
-                ),
+              child: Column(
+                children: [
+                  const GameHud(),
+                  Expanded(
+                    child: Center(
+                      child: VictoryOverlay(
+                        active: game.solved,
+                        rows: level.size,
+                        child: BoardView(enabled: !game.solved),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

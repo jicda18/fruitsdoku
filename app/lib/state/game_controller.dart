@@ -94,7 +94,11 @@ class GameController extends ChangeNotifier {
     if (_runningSince == null) return;
     _accumulated = elapsed;
     _runningSince = null;
-    if (_hasGame && !_solved) progress?.saveCells(level, _cells, _accumulated);
+    if (_hasGame && !_solved) {
+      // Sin avisar a los oyentes: se llama al cerrar la pantalla y el tiempo no
+      // cambia nada de lo que muestran las listas.
+      progress?.saveCells(level, _cells, _accumulated, notify: false);
+    }
   }
 
   void _recompute() {
