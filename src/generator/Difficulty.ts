@@ -17,8 +17,7 @@ export const WEIGHTS: Record<TechniqueName, number> = {
 };
 
 // Puntuación mínima de medio, de difícil y de súper difícil, fijadas con
-// `pnpm calibrate-levels` (ver las decisiones de las specs 04 y 07). El valor de
-// superHard es provisional hasta la calibración.
+// `pnpm calibrate-levels` (ver las decisiones de las specs 04 y 07).
 export const THRESHOLDS = { medium: 15, hard: 35, superHard: 65 };
 
 // Suma de las aplicaciones de cada técnica por su peso.

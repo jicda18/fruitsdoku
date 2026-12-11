@@ -280,6 +280,23 @@ app/
 - **Sí:** mantener la exigencia de técnica 3 para difícil y súper difícil. Un tablero mecánico con muchos pasos no es difícil de razonar.
 - **Sí:** súper difícil por umbral de puntuación, fijado con calibración medida. Decisión del usuario.
 - **No:** exigir un número mínimo de técnicas duras para súper difícil, ni admitir tableros que necesitan adivinar. Mantiene la regla «se resuelve sin adivinar».
+- **Sí:** `THRESHOLDS.superHard` = 65, fijado con `pnpm calibrate-levels --samples 100` (semilla 1). Está en torno al p90 de 10×10 a 12×12 (57, 60 y 65) y por encima del p98 de 6×6 y 7×7, así que súper difícil es poco frecuente en tableros pequeños y más común en los grandes (0–11 % según el tamaño). Salida:
+
+```text
+Semilla 1, 100 tableros resueltos por tamaño
+Pesos {"single":1,"confinement":2,"group2":4,"contradiction":5,"groupN":7}
+Umbrales actuales {"medium":15,"hard":35,"superHard":65}
+
+     tamaño        p10        p25        p50        p75        p90        p98  técnica 3   adivinar   intentos  reparados       easy     medium       hard  superHard
+        6×6          8         12         19         31         37         45     72.0 %      2.9 %        176        103     32.0 %     49.0 %     19.0 %      0.0 %
+        7×7          9         13         21         34         46         62     72.0 %      6.5 %        253        107     26.0 %     51.0 %     22.0 %      1.0 %
+        8×8         10         17         26         40         60         64     77.0 %      2.0 %        350        102     20.0 %     49.0 %     29.0 %      2.0 %
+        9×9         13         17         30         40         50         58     79.0 %      9.9 %        673        111     12.0 %     52.0 %     36.0 %      0.0 %
+      10×10         14         22         31         49         57         69     83.0 %      9.9 %       1100        111     10.0 %     47.0 %     37.0 %      6.0 %
+      11×11         15         21         31         45         60         73     83.0 %      9.1 %       2008        110      4.0 %     50.0 %     40.0 %      6.0 %
+      12×12         22         27         38         49         65         78     89.0 %     10.7 %       3629        112      1.0 %     45.0 %     43.0 %     11.0 %
+```
+
 - **Sí:** descartar sin guardar los tableros que necesitan adivinar o no se pueden reparar. Sin `pool.json`: ya no hay «sobrantes», todo lo válido entra.
 - **Sí:** tamaño máximo 12×12. Decisión del usuario.
 - **Sí:** id igual a la huella del tablero. Decisión del usuario. Es estable al sumar niveles y no necesita contador. Con 32 bits hay colisión probable solo a decenas de miles de niveles; si ocurre se descarta el segundo tablero.
