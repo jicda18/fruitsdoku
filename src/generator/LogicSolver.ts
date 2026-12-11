@@ -163,10 +163,131 @@ export const LogicSolver = (board: number[]): LogicResult => {
     return false;
   };
 
+  const popcount = (mask: number): number => {
+    let count = 0;
+    while (mask) {
+      mask &= mask - 1;
+      count++;
+    }
+    return count;
+  };
+
+  // Busca k unidades de origen (sin ficha) cuyos candidatos caben en exactamente k
+  // unidades de destino, y elimina los demás candidatos de esas unidades de destino.
+  // `source` y `target` son el desplazamiento de la dimensión (ROW, COL o REGION).
+  const groupBetween = (
+    k: number,
+    source: number,
+    sourceIndex: (cell: number) => number,
+    target: number,
+    targetIndex: (cell: number) => number,
+  ): boolean => {
+    // Unidades de origen activas y la máscara de destinos de sus candidatos.
+    const active: number[] = [];
+    const masks: number[] = [];
+    for (let index = 0; index < size; index++) {
+      if (unitHasToken[source + index]) {
+        continue;
+      }
+      let mask = 0;
+      for (const cell of candidatesOf(source + index)) {
+        mask |= 1 << targetIndex(cell);
+      }
+      active.push(index);
+      masks.push(mask);
+    }
+
+    if (k >= active.length) {
+      return false;
+    }
+
+    for (let subset = 1; subset < 1 << active.length; subset++) {
+      if (popcount(subset) !== k) {
+        continue;
+      }
+
+      let union = 0;
+      const chosen = new Set<number>();
+      for (let bit = 0; bit < active.length; bit++) {
+        if (subset & (1 << bit)) {
+          union |= masks[bit]!;
+          chosen.add(active[bit]!);
+        }
+      }
+
+      if (popcount(union) !== k) {
+        continue;
+      }
+
+      let changed = false;
+      for (let index = 0; index < size; index++) {
+        if (union & (1 << index)) {
+          if (eliminateExcept(target + index, (cell) => chosen.has(sourceIndex(cell)))) {
+            changed = true;
+          }
+        }
+      }
+      if (changed) {
+        return true;
+      }
+    }
+
+    return false;
+  };
+
+  // Técnica 3 — group: k regiones (2 ≤ k < N) cuyos candidatos caben en exactamente
+  // k filas o k columnas, y a la inversa, k filas o columnas que caben en k regiones.
+  const group = (): boolean => {
+    for (let k = 2; k < size; k++) {
+      if (
+        groupBetween(k, REGION, regionOf, ROW, rowOf) ||
+        groupBetween(k, REGION, regionOf, COL, colOf) ||
+        groupBetween(k, ROW, rowOf, REGION, regionOf) ||
+        groupBetween(k, COL, colOf, REGION, regionOf)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  // Técnica 3 — contradiction: si colocar una ficha en un candidato dejaría sin
+  // candidatos alguna fila, columna o región (efecto inmediato), ese candidato se elimina.
+  const contradiction = (): boolean => {
+    const marked = new Uint8Array(board.length);
+
+    for (let cell = 0; cell < board.length; cell++) {
+      if (cells[cell] !== CANDIDATE) {
+        continue;
+      }
+
+      marked.fill(0);
+      for (const other of affectedBy(cell)) {
+        marked[other] = 1;
+      }
+
+      const own = [ROW + rowOf(cell), COL + colOf(cell), REGION + regionOf(cell)];
+
+      for (let unit = 0; unit < 3 * size; unit++) {
+        if (unitHasToken[unit] || own.includes(unit)) {
+          continue;
+        }
+        if (candidatesOf(unit).every((other) => marked[other])) {
+          cells[cell] = BLOCKED;
+          return true;
+        }
+      }
+    }
+
+    return false;
+  };
+
   // Técnicas por nivel; en cada paso se aplica la de menor nivel que produzca cambios.
   const techniques: [Technique, () => boolean][] = [
     [1, single],
     [2, confinement],
+    [3, group],
+    [3, contradiction],
   ];
 
   // Alguna unidad sin ficha se ha quedado sin candidatos: el tablero no tiene solución.
