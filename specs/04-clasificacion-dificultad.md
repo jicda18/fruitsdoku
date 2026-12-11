@@ -1,6 +1,6 @@
 # SPEC 04 — Clasificación de dificultad por puntuación y tableros grandes
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-12-11
 > **Objetivo:** Clasificar los niveles con una puntuación ponderada de las técnicas que necesitan y con rangos de tamaño por dificultad, gracias a un generador que logra tableros únicos de hasta 10×10, y guardar los tableros sobrantes en `levels/pool.json`.
@@ -52,7 +52,12 @@ Esta spec ataca las dos causas. Un paso de reparación hace únicos los tableros
 ### Resultado de `LogicSolver`
 
 ```ts
-type TechniqueName = "single" | "confinement" | "group2" | "groupN" | "contradiction";
+type TechniqueName =
+  | "single"
+  | "confinement"
+  | "group2"
+  | "groupN"
+  | "contradiction";
 
 interface LogicResult {
   solved: boolean;
@@ -270,14 +275,14 @@ interface PoolFile {
 
 ## Riesgos
 
-| Riesgo | Mitigación |
-| --- | --- |
-| Muchos 10×10 reparados necesitan adivinar y se descartan, así que «difícil» no se llena. | `calibrate-levels` mide el porcentaje que necesita adivinar antes de generar. `--max-attempts` es configurable. Si no basta, una spec posterior añade técnicas a `LogicSolver`. |
-| La reparación produce regiones con formas raras (largas, de una celda de ancho). | Se acepta en esta spec. `ValidateBoard` garantiza que siguen siendo conexas. La forma de las regiones puede ir en otra spec. |
-| `FindAlternative` es lento en 10×10 con muchas soluciones. | Se detiene en la primera solución distinta. `MakeUnique` tiene un tope de 200 iteraciones y descarta el tablero al alcanzarlo. |
-| Los umbrales hacen que los 9×9 se vayan casi todos a una sola dificultad, y el mínimo de 10 por tamaño no se alcanza. | La calibración mira los percentiles del 9×9 en concreto, y los umbrales se ajustan para que caigan en los dos lados. |
-| `pool.json` crece mucho y abulta el repo. | Se acepta. Su tamaño lo limita `--max-attempts`, y si molesta se añade un tope en otra spec. |
-| Regenerar resetea casi todo el progreso guardado de los jugadores. | La app es local y no está publicada todavía. Se acepta. |
+| Riesgo                                                                                                                | Mitigación                                                                                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Muchos 10×10 reparados necesitan adivinar y se descartan, así que «difícil» no se llena.                              | `calibrate-levels` mide el porcentaje que necesita adivinar antes de generar. `--max-attempts` es configurable. Si no basta, una spec posterior añade técnicas a `LogicSolver`. |
+| La reparación produce regiones con formas raras (largas, de una celda de ancho).                                      | Se acepta en esta spec. `ValidateBoard` garantiza que siguen siendo conexas. La forma de las regiones puede ir en otra spec.                                                    |
+| `FindAlternative` es lento en 10×10 con muchas soluciones.                                                            | Se detiene en la primera solución distinta. `MakeUnique` tiene un tope de 200 iteraciones y descarta el tablero al alcanzarlo.                                                  |
+| Los umbrales hacen que los 9×9 se vayan casi todos a una sola dificultad, y el mínimo de 10 por tamaño no se alcanza. | La calibración mira los percentiles del 9×9 en concreto, y los umbrales se ajustan para que caigan en los dos lados.                                                            |
+| `pool.json` crece mucho y abulta el repo.                                                                             | Se acepta. Su tamaño lo limita `--max-attempts`, y si molesta se añade un tope en otra spec.                                                                                    |
+| Regenerar resetea casi todo el progreso guardado de los jugadores.                                                    | La app es local y no está publicada todavía. Se acepta.                                                                                                                         |
 
 ## Qué **no** entra en esta spec
 
