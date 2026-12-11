@@ -21,6 +21,7 @@ class Level {
     required this.board,
     required this.solution,
     required this.steps,
+    this.score,
   });
 
   final String id; // "easy-01" … "hard-30"
@@ -30,6 +31,7 @@ class Level {
   final List<int> board; // plano, fila mayor, ids de región 0..size-1
   final List<int> solution; // columna por fila (no se usa para validar)
   final int steps;
+  final int? score; // puntuación de dificultad (SPEC 04); opcional y no se muestra
 }
 
 // Contenido completo del archivo de niveles.
@@ -86,6 +88,7 @@ class LevelsFile {
     final id = raw['id'];
     final size = raw['size'];
     final steps = raw['steps'];
+    final score = raw['score'];
     final board = _intList(raw['board']);
     final solution = _intList(raw['solution']);
     if (id is! String ||
@@ -94,7 +97,8 @@ class LevelsFile {
         board == null ||
         solution == null ||
         board.length != size * size ||
-        solution.length != size) {
+        solution.length != size ||
+        (score != null && score is! int)) {
       throw LevelsFormatException('${difficulty.name}[$index] mal formado');
     }
     return Level(
@@ -105,6 +109,7 @@ class LevelsFile {
       board: board,
       solution: solution,
       steps: steps,
+      score: score as int?,
     );
   }
 
