@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fruitsdoku/models/level.dart';
+import 'package:fruitsdoku/screens/game_screen.dart' show victoryDialogDelay;
 import 'package:fruitsdoku/services/audio_engine.dart';
 import 'package:fruitsdoku/services/timer_prefs_store.dart';
 import 'package:fruitsdoku/state/progress_controller.dart';
@@ -174,6 +175,47 @@ void main() {
       await openEasy1(tester, prefs: {TimerPrefsStore.key: 'hidden'});
       expect(_timerText, findsNothing);
       expect(find.byIcon(Icons.timer_off_outlined), findsOneWidget);
+    });
+  });
+
+  group('victoria', () {
+    // Coloca la solución completa y deja que salga el diálogo.
+    Future<void> winAfter(WidgetTester tester, Duration wait) async {
+      await tester.pump(wait);
+      for (var row = 0; row < easy1.size; row++) {
+        await placeAvocado(tester, row * easy1.size + easy1.solution[row]);
+      }
+      await tester.pump(victoryDialogDelay);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('el diálogo muestra el tiempo final y el cronómetro se para', (tester) async {
+      await openEasy1(tester);
+      await winAfter(tester, const Duration(seconds: 5));
+      expect(text(tester, find.byKey(const ValueKey('victory-time'))), 'Tiempo: 0:05');
+      // Se para al ganar: pasa el tiempo y el diálogo sigue marcando lo mismo.
+      await tester.pump(const Duration(seconds: 30));
+      expect(text(tester, find.byKey(const ValueKey('victory-time'))), 'Tiempo: 0:05');
+      expect(text(tester, _timerText), '0:05');
+    });
+
+    testWidgets('con el cronómetro oculto el diálogo también muestra el tiempo', (tester) async {
+      await openEasy1(tester, prefs: {TimerPrefsStore.key: 'hidden'});
+      await winAfter(tester, const Duration(seconds: 5));
+      expect(_timerText, findsNothing);
+      expect(text(tester, find.byKey(const ValueKey('victory-time'))), 'Tiempo: 0:05');
+    });
+
+    testWidgets('un nivel completado se vuelve a abrir vacío y en 0:00', (tester) async {
+      await openEasy1(tester);
+      await winAfter(tester, const Duration(seconds: 5));
+      await tester.tap(find.text('Volver'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(ValueKey('level-${easy1.id}')));
+      await tester.pumpAndSettle();
+      expect(text(tester, _count), '0/${easy1.size}');
+      expect(text(tester, _timerText), '0:00');
     });
   });
 }

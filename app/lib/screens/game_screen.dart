@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../logic/board_rules.dart' show CellMark;
+import '../logic/time_format.dart';
 import '../models/level.dart';
 import '../services/audio_engine.dart';
 import '../state/audio_controller.dart';
@@ -155,6 +156,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       ),
       pageBuilder: (context, _, _) => AlertDialog(
         title: const Text('¡Nivel completado!', textAlign: TextAlign.center),
+        // Tiempo final, esté el cronómetro oculto o no.
+        content: Text(
+          'Tiempo: ${formatElapsed(_game.elapsed)}',
+          key: const ValueKey('victory-time'),
+          textAlign: TextAlign.center,
+        ),
         actions: [
           TextButton(
             onPressed: () {
