@@ -1,24 +1,10 @@
-import { CountSolutions } from "./common/CountSolutions.js";
-import { CreateRandom } from "./common/Random.js";
-import { ValidateBoard } from "./common/ValidateBoard.js";
-import { GenerateBoardWithTokens } from "./generator/GenerateBoard.js";
-import { MakeUnique } from "./generator/MakeUnique.js";
+import { Classify } from "./generator/Difficulty.js";
 
-// Prueba manual: de 100 tableros de 10×10, la mayoría acaban únicos, y todos los que
-// devuelve MakeUnique son válidos y tienen solución única.
-const rng = CreateRandom(11);
-let repaired = 0;
-let failed = 0;
-let invalid = 0;
-const start = Date.now();
-for (let i = 0; i < 100; i++) {
-  const { board, tokens } = GenerateBoardWithTokens(10, rng);
-  const unique = MakeUnique(board, tokens, rng);
-  if (unique === null) {
-    failed++;
-    continue;
+// Prueba manual: con técnica 3, puntuaciones 10, 20, 40 y 70 dan easy, medium, hard y
+// superHard; sin ella, 40 y 70 dan medium. Se usan `single` (peso 1) para ajustar la puntuación.
+const uses = (single: number) => ({ single, confinement: 0, group2: 0, contradiction: 0, groupN: 0 });
+for (const maxTechnique of [3, 2] as const) {
+  for (const score of [10, 20, 40, 70]) {
+    console.log(maxTechnique, score, Classify({ uses: uses(score), maxTechnique }));
   }
-  repaired++;
-  if (!ValidateBoard(unique) || CountSolutions(unique, 2) !== 1) invalid++;
 }
-console.log({ repaired, failed, invalid, ms: Date.now() - start });
