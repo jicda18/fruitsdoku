@@ -7,9 +7,11 @@ import 'services/audio_prefs_store.dart';
 import 'services/levels_repository.dart';
 import 'services/progress_store.dart';
 import 'services/theme_store.dart';
+import 'services/timer_prefs_store.dart';
 import 'state/audio_controller.dart';
 import 'state/progress_controller.dart';
 import 'state/theme_controller.dart';
+import 'state/timer_prefs_controller.dart';
 import 'theme/app_theme.dart';
 import 'widgets/brand_app_bar.dart';
 import 'widgets/loading_view.dart';
@@ -32,15 +34,18 @@ class FruitsdokuApp extends StatefulWidget {
     ThemeStore? themeStore,
     AudioEngine? audioEngine,
     AudioPrefsStore? audioPrefsStore,
+    TimerPrefsStore? timerPrefsStore,
   }) : themeStore = themeStore ?? ThemeStore(),
        audioEngine = audioEngine ?? AudioplayersEngine(),
-       audioPrefsStore = audioPrefsStore ?? AudioPrefsStore();
+       audioPrefsStore = audioPrefsStore ?? AudioPrefsStore(),
+       timerPrefsStore = timerPrefsStore ?? TimerPrefsStore();
 
   final LevelsRepository levelsRepository;
   final ProgressStore progressStore;
   final ThemeStore themeStore;
   final AudioEngine audioEngine;
   final AudioPrefsStore audioPrefsStore;
+  final TimerPrefsStore timerPrefsStore;
 
   @override
   State<FruitsdokuApp> createState() => _FruitsdokuAppState();
@@ -49,11 +54,13 @@ class FruitsdokuApp extends StatefulWidget {
 class _FruitsdokuAppState extends State<FruitsdokuApp> {
   late final ThemeController _theme = ThemeController(widget.themeStore);
   late final AudioController _audio = AudioController(widget.audioEngine, widget.audioPrefsStore);
+  late final TimerPrefsController _timerPrefs = TimerPrefsController(widget.timerPrefsStore);
   late final Future<ProgressController> _loading = _load();
 
   Future<ProgressController> _load() async {
     await _theme.load();
     await _audio.load();
+    await _timerPrefs.load();
     final levels = await widget.levelsRepository.load();
     return ProgressController.load(levels, widget.progressStore);
   }
@@ -62,6 +69,7 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
   void dispose() {
     _theme.dispose();
     _audio.dispose();
+    _timerPrefs.dispose();
     super.dispose();
   }
 
@@ -75,6 +83,7 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
         providers: [
           ChangeNotifierProvider.value(value: _theme),
           ChangeNotifierProvider.value(value: _audio),
+          ChangeNotifierProvider.value(value: _timerPrefs),
         ],
         child: _loader(),
       ),
