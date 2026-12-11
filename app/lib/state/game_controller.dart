@@ -37,7 +37,7 @@ class GameController extends ChangeNotifier {
       _solved = true;
       progress?.markCompleted(level);
     } else {
-      progress?.saveCells(level, _cells);
+      progress?.saveCells(level, _cells, Duration.zero);
     }
     notifyListeners();
   }
@@ -47,7 +47,7 @@ class GameController extends ChangeNotifier {
     if (_solved) return;
     _cells.fillRange(0, _cells.length, CellMark.empty);
     _recompute();
-    progress?.saveCells(level, _cells);
+    progress?.saveCells(level, _cells, Duration.zero);
     notifyListeners();
   }
 

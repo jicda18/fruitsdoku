@@ -48,15 +48,26 @@ class ProgressController extends ChangeNotifier {
     return level.index + 1 < list.length ? list[level.index + 1] : null;
   }
 
-  // Guarda el tablero en curso de un nivel.
-  void saveCells(Level level, List<CellMark> cells) {
-    progress.levels[level.id] = _entry(level).copyWith(cells: List.of(cells));
+  // Tiempo con el que se abre un nivel: el guardado si está en curso, o cero.
+  Duration initialElapsedFor(Level level) {
+    final entry = progress.levels[level.id];
+    if (entry == null || entry.completed) return Duration.zero;
+    return Duration(milliseconds: entry.elapsedMs);
+  }
+
+  // Guarda el tablero y el tiempo en curso de un nivel.
+  void saveCells(Level level, List<CellMark> cells, Duration elapsed) {
+    progress.levels[level.id] = _entry(
+      level,
+    ).copyWith(cells: List.of(cells), elapsedMs: elapsed.inMilliseconds);
     _persist();
   }
 
-  // Marca el nivel como completado y borra su partida en curso.
+  // Marca el nivel como completado y borra su partida en curso y su tiempo.
   void markCompleted(Level level) {
-    progress.levels[level.id] = _entry(level).copyWith(completed: true, clearCells: true);
+    progress.levels[level.id] = _entry(
+      level,
+    ).copyWith(completed: true, clearCells: true, elapsedMs: 0);
     _persist();
   }
 
