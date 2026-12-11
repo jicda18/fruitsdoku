@@ -1,6 +1,6 @@
 # SPEC 01 — Generador de niveles clasificados por deducción
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** ninguna
 > **Fecha:** 2026-12-10
 > **Objetivo:** Un script TypeScript que genera, con una semilla fija, 30 niveles con solución única por dificultad (fácil, medio y difícil), clasificados por la técnica de deducción más avanzada que necesitan, y los exporta a `levels/levels.json`.
