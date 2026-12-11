@@ -7,7 +7,8 @@
     "dev": "tsx watch --inspect src/main.ts",
     "build": "tsc",
     "start": "node dist/main.js",
-    "generate": "tsx src/generator/generate.ts"
+    "generate": "tsx src/generator/generate.ts",
+    "verify-levels": "tsx src/generator/verify.ts"
   },
   "keywords": [],
   "author": "",
