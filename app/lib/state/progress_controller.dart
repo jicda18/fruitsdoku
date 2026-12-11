@@ -1,0 +1,70 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../logic/board_rules.dart';
+import '../logic/fingerprint.dart';
+import '../logic/unlock.dart' as unlock;
+import '../logic/unlock.dart' show LevelStatus;
+import '../models/level.dart';
+import '../models/progress.dart';
+import '../services/progress_store.dart';
+
+// Progreso global: qué niveles están completados o en curso. Guarda en el
+// store tras cada cambio.
+class ProgressController extends ChangeNotifier {
+  ProgressController({required this.levelsFile, required this.progress, required this.store});
+
+  // Carga el progreso guardado para los niveles dados.
+  static Future<ProgressController> load(LevelsFile levelsFile, ProgressStore store) async =>
+      ProgressController(
+        levelsFile: levelsFile,
+        progress: await store.load(levelsFile),
+        store: store,
+      );
+
+  final LevelsFile levelsFile;
+  final Progress progress;
+  final ProgressStore store;
+
+  LevelStatus statusOf(Level level) => unlock.levelStatus(level, levelsFile, progress);
+
+  bool isUnlocked(Level level) => unlock.isUnlocked(level, levelsFile, progress);
+
+  int completedCount(Difficulty difficulty) =>
+      unlock.completedCount(difficulty, levelsFile, progress);
+
+  // Tablero con el que se abre un nivel: el guardado si está en curso, o null
+  // (vacío) si no hay partida o el nivel ya está completado.
+  List<CellMark>? initialCellsFor(Level level) {
+    final entry = progress.levels[level.id];
+    if (entry == null || entry.completed) return null;
+    return entry.cells;
+  }
+
+  // Siguiente nivel de la misma dificultad, o null si es el último.
+  Level? nextOf(Level level) {
+    final list = levelsFile.levels[level.difficulty]!;
+    return level.index + 1 < list.length ? list[level.index + 1] : null;
+  }
+
+  // Guarda el tablero en curso de un nivel.
+  void saveCells(Level level, List<CellMark> cells) {
+    progress.levels[level.id] = _entry(level).copyWith(cells: List.of(cells));
+    _persist();
+  }
+
+  // Marca el nivel como completado y borra su partida en curso.
+  void markCompleted(Level level) {
+    progress.levels[level.id] = _entry(level).copyWith(completed: true, clearCells: true);
+    _persist();
+  }
+
+  LevelProgress _entry(Level level) =>
+      progress.levels[level.id] ?? LevelProgress(fp: boardFingerprint(level.board));
+
+  void _persist() {
+    notifyListeners();
+    unawaited(store.save(progress));
+  }
+}

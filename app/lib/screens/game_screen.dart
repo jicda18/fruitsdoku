@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/level.dart';
 import '../state/game_controller.dart';
+import '../state/progress_controller.dart';
 import '../widgets/board_view.dart';
 
 // Nombre visible de cada dificultad.
@@ -12,18 +13,79 @@ const difficultyLabels = {
   Difficulty.hard: 'Difícil',
 };
 
-// Pantalla de juego de un nivel.
-class GameScreen extends StatelessWidget {
+// Pantalla de juego de un nivel. Necesita un ProgressController en el árbol.
+class GameScreen extends StatefulWidget {
   const GameScreen({super.key, required this.level});
 
   final Level level;
 
   @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> {
+  late final ProgressController _progress = context.read<ProgressController>();
+  late final GameController _game = GameController(
+    widget.level,
+    initialCells: _progress.initialCellsFor(widget.level),
+    progress: _progress,
+  )..addListener(_onGameChanged);
+
+  bool _dialogShown = false;
+
+  @override
+  void dispose() {
+    _game
+      ..removeListener(_onGameChanged)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onGameChanged() {
+    if (_game.solved && !_dialogShown) {
+      _dialogShown = true;
+      _showVictoryDialog();
+    }
+  }
+
+  Future<void> _showVictoryDialog() async {
+    final next = _progress.nextOf(widget.level);
+    final choice = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('¡Nivel completado!'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop('back'),
+            child: const Text('Volver'),
+          ),
+          if (next != null)
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop('next'),
+              child: const Text('Siguiente'),
+            ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    if (choice == 'next' && next != null) {
+      navigator.pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => GameScreen(level: next)),
+      );
+    } else if (navigator.canPop()) {
+      navigator.pop();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => GameController(level),
-      child: Builder(
-        builder: (context) => Scaffold(
+    final level = widget.level;
+    return ChangeNotifierProvider.value(
+      value: _game,
+      child: Consumer<GameController>(
+        builder: (context, game, _) => Scaffold(
           appBar: AppBar(
             title: Text('${difficultyLabels[level.difficulty]} · Nivel ${level.index + 1}'),
             actions: [
@@ -31,14 +93,14 @@ class GameScreen extends StatelessWidget {
                 key: const ValueKey('restart'),
                 tooltip: 'Reiniciar',
                 icon: const Icon(Icons.refresh),
-                onPressed: () => context.read<GameController>().restart(),
+                onPressed: game.solved ? null : game.restart,
               ),
             ],
           ),
-          body: const SafeArea(
+          body: SafeArea(
             child: Padding(
-              padding: EdgeInsets.all(12),
-              child: Center(child: BoardView()),
+              padding: const EdgeInsets.all(12),
+              child: Center(child: BoardView(enabled: !game.solved)),
             ),
           ),
         ),

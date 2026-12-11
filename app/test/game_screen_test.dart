@@ -1,23 +1,60 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fruitsdoku/main.dart';
 import 'package:fruitsdoku/models/level.dart';
 import 'package:fruitsdoku/screens/game_screen.dart';
+import 'package:fruitsdoku/services/progress_store.dart';
+import 'package:fruitsdoku/state/progress_controller.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers.dart';
 
 Finder cell(int index) => find.byKey(ValueKey('cell-$index'));
 
-void main() {
-  late Level level;
+// Abre un nivel desde la pantalla actual.
+Future<void> openLevel(WidgetTester tester, Level level) async {
+  final context = tester.element(find.byType(Scaffold).last);
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GameScreen(level: level)));
+  await tester.pumpAndSettle();
+}
 
-  Future<void> openLevel(WidgetTester tester) async {
-    level = (await loadRealLevels(tester)).levels[Difficulty.easy]!.first;
-    await tester.pumpWidget(MaterialApp(home: GameScreen(level: level)));
-    await tester.pumpAndSettle();
+// Vuelve atrás desde la pantalla de juego.
+Future<void> goBack(WidgetTester tester) async {
+  await tester.pageBack();
+  await tester.pumpAndSettle();
+}
+
+// Toca una celda las veces necesarias para dejarla con un aguacate desde vacía.
+Future<void> placeAvocado(WidgetTester tester, int index) async {
+  await tester.tap(cell(index));
+  await tester.tap(cell(index));
+  await tester.pump();
+}
+
+Future<void> placeSolution(WidgetTester tester, Level level) async {
+  for (var row = 0; row < level.size; row++) {
+    await placeAvocado(tester, row * level.size + level.solution[row]);
+  }
+  await tester.pumpAndSettle();
+}
+
+ProgressController progressOf(WidgetTester tester) =>
+    tester.element(find.byType(Scaffold).first).read<ProgressController>();
+
+void main() {
+  late LevelsFile levels;
+  late Level easy1;
+
+  Future<void> start(WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    levels = await pumpApp(tester);
+    easy1 = levels.levels[Difficulty.easy]!.first;
   }
 
   testWidgets('tocar una celda 3 veces la devuelve a vacía', (tester) async {
-    await openLevel(tester);
+    await start(tester);
+    await openLevel(tester, easy1);
 
     await tester.tap(cell(0));
     await tester.pump();
@@ -37,14 +74,12 @@ void main() {
   testWidgets('dos aguacates en la misma fila salen en conflicto y quitar uno lo resuelve', (
     tester,
   ) async {
-    await openLevel(tester);
-    final last = level.size - 1;
+    await start(tester);
+    await openLevel(tester, easy1);
+    final last = easy1.size - 1;
 
-    for (final index in [0, last]) {
-      await tester.tap(cell(index));
-      await tester.tap(cell(index));
-    }
-    await tester.pump();
+    await placeAvocado(tester, 0);
+    await placeAvocado(tester, last);
     expect(find.byKey(const ValueKey('conflict-0')), findsOneWidget);
     expect(find.byKey(ValueKey('conflict-$last')), findsOneWidget);
 
@@ -54,8 +89,87 @@ void main() {
     expect(find.byKey(const ValueKey('conflict-0')), findsNothing);
   });
 
-  testWidgets('reiniciar vacía el tablero', (tester) async {
-    await openLevel(tester);
+  testWidgets('colocar la solución de easy-01 muestra el diálogo y lo marca como completado', (
+    tester,
+  ) async {
+    await start(tester);
+    await openLevel(tester, easy1);
+    await placeSolution(tester, easy1);
+
+    expect(find.text('¡Nivel completado!'), findsOneWidget);
+    expect(find.text('Siguiente'), findsOneWidget);
+    expect(progressOf(tester).progress.levels[easy1.id]!.completed, isTrue);
+    expect(progressOf(tester).progress.levels[easy1.id]!.cells, isNull);
+  });
+
+  testWidgets('«Siguiente» abre el siguiente nivel de la misma dificultad', (tester) async {
+    await start(tester);
+    await openLevel(tester, easy1);
+    await placeSolution(tester, easy1);
+
+    await tester.tap(find.text('Siguiente'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fácil · Nivel 2'), findsOneWidget);
+  });
+
+  testWidgets('en el último nivel de una dificultad el diálogo no muestra «Siguiente»', (
+    tester,
+  ) async {
+    await start(tester);
+    final hard30 = levels.levels[Difficulty.hard]!.last;
+    await openLevel(tester, hard30);
+    await placeSolution(tester, hard30);
+
+    expect(find.text('¡Nivel completado!'), findsOneWidget);
+    expect(find.text('Siguiente'), findsNothing);
+
+    await tester.tap(find.text('Volver'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GameScreen), findsNothing);
+  });
+
+  testWidgets('salir a medias y volver restaura las X y los aguacates', (tester) async {
+    await start(tester);
+    await openLevel(tester, easy1);
+    await tester.tap(cell(0));
+    await placeAvocado(tester, 2);
+    await goBack(tester);
+
+    await openLevel(tester, easy1);
+    expect(find.byKey(const ValueKey('cross-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('avocado-2')), findsOneWidget);
+  });
+
+  testWidgets('el progreso sobrevive a cerrar y abrir la app', (tester) async {
+    await start(tester);
+    await openLevel(tester, easy1);
+    await placeSolution(tester, easy1);
+    await tester.tap(find.text('Siguiente'));
+    await tester.pumpAndSettle();
+    await tester.tap(cell(0));
+    await tester.pumpAndSettle();
+
+    // Nueva instancia de la app sobre el mismo almacenamiento.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      FruitsdokuApp(
+        key: UniqueKey(),
+        levelsRepository: PreloadedLevelsRepository(levels),
+        progressStore: ProgressStore(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final progress = progressOf(tester).progress;
+    expect(progress.levels[easy1.id]!.completed, isTrue);
+    final easy2 = levels.levels[Difficulty.easy]![1];
+    await openLevel(tester, easy2);
+    expect(find.byKey(const ValueKey('cross-0')), findsOneWidget);
+  });
+
+  testWidgets('reiniciar vacía el tablero y el estado vacío persiste', (tester) async {
+    await start(tester);
+    await openLevel(tester, easy1);
     await tester.tap(cell(0));
     await tester.tap(cell(1));
     await tester.pump();
@@ -63,5 +177,22 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('cross-0')), findsNothing);
     expect(find.byKey(const ValueKey('cross-1')), findsNothing);
+
+    await goBack(tester);
+    await openLevel(tester, easy1);
+    expect(find.byKey(const ValueKey('cross-0')), findsNothing);
+    expect(find.byKey(const ValueKey('cross-1')), findsNothing);
+  });
+
+  testWidgets('reabrir un nivel completado empieza con el tablero vacío', (tester) async {
+    await start(tester);
+    await openLevel(tester, easy1);
+    await placeSolution(tester, easy1);
+    await tester.tap(find.text('Volver'));
+    await tester.pumpAndSettle();
+
+    await openLevel(tester, easy1);
+    expect(find.byKey(ValueKey('avocado-${easy1.solution[0]}')), findsNothing);
+    expect(progressOf(tester).progress.levels[easy1.id]!.completed, isTrue);
   });
 }
