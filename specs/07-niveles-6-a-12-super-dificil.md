@@ -1,6 +1,6 @@
 # SPEC 07 — Niveles de 6×6 a 12×12, nivel «súper difícil» y selector con todos los niveles
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02, SPEC 04
 > **Fecha:** 2026-12-11
 > **Objetivo:** Generar de forma incremental, semilla a semilla, todos los tableros válidos de 6×6 a 12×12 que salgan, clasificarlos solo por puntuación en cuatro dificultades (fácil, medio, difícil y súper difícil) y mostrarlos todos, desbloqueados, en el selector de cada dificultad.
