@@ -3,7 +3,7 @@ name: spec-impl
 description: Implements an approved spec. Validates that the state means "Approved" (in any language), creates a git branch named after the spec, switches to it, and starts the implementation step by step with pauses to review diffs.
 disable-model-invocation: true
 argument-hint: <NN-spec-name>
-allowed-tools: Read, Glob, Grep, Edit, Write, AskUserQuestion, Bash(git status:*), Bash(git branch:*), Bash(git checkout:*), Bash(git log:*), Bash(git diff:*), Bash(git stash:*), Bash(git add:*), Bash(git commit:*), Bash(git show:*), Bash(cat:*), Bash(ls:*)
+allowed-tools: Read, Glob, Grep, Edit, Write, AskUserQuestion, Bash(git status:*), Bash(git branch:*), Bash(git checkout:*), Bash(git log:*), Bash(git diff:*), Bash(git stash:*), Bash(git add:*), Bash(git commit:*), Bash(git show:*), Bash(cat:*), Bash(ls:*), Bash(git rev-parse:*), Bash(git merge-base:*), Bash(pnpm:*), Bash(npm run:*), Bash(npm test:*)
 ---
 
 # /spec-impl — Implementer of approved specs
@@ -20,13 +20,13 @@ Specs available in this folder:
 !`ls specs/ 2>/dev/null || echo "The specs/ folder does not exist"`
 
 Workflow config:
-!`cat specs/.spec-config.yml 2>/dev/null || echo "No config file — defaults apply: AutoCreateBranch: true, AutoCommitSteps: false"`
+!`cat specs/.spec-config.yml 2>/dev/null || echo "No config file — defaults apply: AutoCreateBranch: true, AutoCommitSteps: false, AutoContinueSteps: false, AutoVerifyCriteria: false"`
 
 ---
 
 ## Instructions
 
-Follow these four phases in strict order. **Do not advance to the next phase if the previous one did not complete correctly.**
+Follow these phases in strict order (Phase 5 only runs when `AutoVerifyCriteria` is `true`). **Do not advance to the next phase if the previous one did not complete correctly.**
 
 ---
 
@@ -162,21 +162,27 @@ Match section headings by meaning, not by exact wording — the spec may be auth
 
 ### Phase 4 — Implement step by step
 
+First read the `AutoCommitSteps` and `AutoContinueSteps` flags from the **Workflow config** shown in the session context above. For both: if the config file does not exist, the value is missing, or the value is unrecognized → treat it as `false` (the default). Only an explicit `true` (in any capitalization) enables them.
+
+**`AutoContinueSteps: true` implies per-step commits**: treat `AutoCommitSteps` as `true` too, whatever its own value says. The commits are what lets the user review each step afterwards, so continuing without pausing is never done without them.
+
 After showing the spec summary, tell the user:
 
 ```
 I am going to implement the spec following the implementation plan exactly.
-I will pause after each step so you can review the diff.
-Each step will be committed as spec-NN-step-MM.   (← only if AutoCommitSteps is true)
+I will pause after each step so you can review the diff.   (← only if AutoContinueSteps is false)
+I will go through all the steps without pausing; I will only stop on an
+ambiguity or an error. Review each step afterwards with git show.   (← only if AutoContinueSteps is true)
+Each step will be committed as spec-NN-step-MM.   (← only if commits are enabled)
 
 Shall we start with Step 1?
 ```
 
-Wait for explicit confirmation ("yes", "go ahead", "go", or equivalent). Do not start without it.
+Wait for explicit confirmation ("yes", "go ahead", "go", or equivalent). Do not start without it. This confirmation is required in both modes; with `AutoContinueSteps: true` it is the only one you ask for during the plan.
 
 Once confirmed, follow these rules during the entire implementation:
 
-**Committing is controlled by the `AutoCommitSteps` flag** in the **Workflow config** shown in the session context above. If the config file does not exist, the value is missing, or the value is unrecognized → treat it as `false` (the default). Only an explicit `true` (in any capitalization) enables per-step commits.
+**Committing is controlled by the `AutoCommitSteps` flag** (or forced on by `AutoContinueSteps`, as above).
 
 - **`AutoCommitSteps: false` (default) — never commit automatically.** Not per step, not at the end. You write the code and show the diff; committing is the user's decision and the user's command. Only commit if they explicitly ask you to.
 - **`AutoCommitSteps: true` — commit each step as soon as it is finished**, before pausing for review:
@@ -188,13 +194,29 @@ Once confirmed, follow these rules during the entire implementation:
 
 **One rule above all:** implement what the spec says. If something in the spec looks suboptimal to you, mention it as an observation but implement what was agreed. Changes to the spec go into the spec, not into the code by surprise.
 
-**Work rhythm:**
+**Work rhythm with `AutoContinueSteps: false` (default):**
 
 - Implement one step of the plan.
 - If `AutoCommitSteps` is `true`, commit the step as described above.
 - Show a summary of which files you touched and what you did. If you committed, add the commit line: `Committed as spec-NN-step-MM (<short hash>)` — the user can review it with `git show HEAD`.
 - Say: `Step N completed. Could you review the diff and let me know if I continue with Step N+1?`
 - Wait for confirmation before continuing.
+
+**Work rhythm with `AutoContinueSteps: true`:**
+
+- Implement one step of the plan.
+- Before committing, check the step leaves the system working: if the project-memory file (`CLAUDE.md`, `AGENTS.md`, …) names a build, type-check or test command, run it. If it fails, fix it within the step's scope; if you cannot, stop (see below).
+- Commit the step as `spec-NN-step-MM`, as described above.
+- Print a short progress line: `Step N/T completed — spec-NN-step-MM (<short hash>): <one-line summary of what changed>`.
+- Move on to Step N+1 **without asking**.
+- **Stop and wait for the user** — leaving the remaining steps undone — whenever any of these happens:
+  - An ambiguity the spec does not resolve (handle it as described below).
+  - A commit fails, or the build/type-check/tests fail and you cannot fix them inside the step's scope.
+  - The step would need changes outside the spec's scope, or contradicts what the spec says.
+  - The user interrupts and asks for changes.
+  
+  When you stop, say which step you stopped at, why, and which steps are already committed. Once the problem is resolved and the user tells you to continue, resume the automatic rhythm from that step.
+- Amending is never needed in this mode while running: if the user later asks for adjustments to an already-committed step, make them as a new commit on top (`spec-NN-step-MM-fix`), never rewrite earlier commits.
 
 **If during the implementation you find an ambiguity** the spec does not resolve:
 
@@ -210,15 +232,68 @@ Once confirmed, follow these rules during the entire implementation:
 - Suggest noting it down for the next spec.
 - Do not implement it on this branch.
 
-**When finishing the last step:**
+**When finishing the last step**, read the `AutoVerifyCriteria` flag from the **Workflow config** shown in the session context above. If the config file does not exist, the value is missing, or the value is unrecognized → treat it as `false` (the default). Only an explicit `true` (in any capitalization) enables it.
+
+**`AutoVerifyCriteria: false` (default):**
 
 ```
 ✅ All steps of the plan are implemented.
+
+Commits on this branch:   (← only if commits were made; list each spec-NN-step-MM with its short hash)
 
 Next step: verify the spec's acceptance criteria one by one.
 If they all pass, update the spec's state to "Implemented" (or the equivalent
 in your repo's language) and make the final commit before merging this branch.
 ```
+
+**`AutoVerifyCriteria: true`** — go straight into Phase 5 without asking. Phase 5 runs after the last step even when `AutoContinueSteps` is `false`: the user's confirmation of the last step is enough.
+
+---
+
+### Phase 5 — Verify the acceptance criteria (only if `AutoVerifyCriteria` is `true`)
+
+Go through the spec's acceptance criteria (the `- [ ]` checklist in `## Acceptance criteria` / `## Criterios de aceptación` / equivalent) **one by one, in order**, and decide for each whether it passes.
+
+**How to verify:**
+
+- **Prove it, do not assume it.** A criterion passes only with evidence gathered now: a command you ran and its output/exit code, a file you read, a `git diff` against the branch's starting point. "I implemented it, so it should work" is not evidence.
+- Run the commands the criterion names exactly as written (e.g. `pnpm build`, `pnpm verify-levels`). If it states a time limit or an exit code, check it.
+- For criteria about code content (comments in a given language, files that must not change, documentation that must exist), read the files or use `git diff <base>..HEAD -- <file>`, where `<base>` is the commit the spec branch started from.
+- For criteria that require **breaking something on purpose** (e.g. "if a level is corrupted by hand, the verifier fails"), work on a temporary copy when the tool accepts a path; otherwise modify the file, check, and **restore it immediately** (`git checkout -- <file>` for tracked files). Afterwards confirm `git status --short` shows nothing left over from the check.
+- Do not fix code during this phase. If a criterion fails, record it and move on to the next one; fixing comes later, with the user's go-ahead.
+
+**Classify each criterion as one of:**
+
+- ✅ **Passes** — verified with evidence.
+- ❌ **Fails** — verified, and the result does not match. Note what you saw.
+- ⚠️ **Not verifiable automatically** — it needs human judgment, an environment you do not have, or would take an unreasonable time. Note why.
+
+**Mark the spec:**
+
+- Change `- [ ]` to `- [x]` **only** for the criteria that pass. Leave failing and unverifiable ones as `- [ ]`.
+- Do not change the wording of any criterion, and do not touch any other part of the spec.
+- **Do not change the spec's state.** Moving it to "Implemented" is the user's decision.
+- If commits are enabled (`AutoCommitSteps` or `AutoContinueSteps` is `true`), commit only the spec file with the message `spec-NN-criteria`. Otherwise leave it uncommitted.
+
+**Report:**
+
+```
+✅ All steps of the plan are implemented.
+
+Commits on this branch:   (← only if commits were made; list each one with its short hash)
+
+Acceptance criteria: P/T passed
+  ✅ <criterion>  — <evidence in a few words, e.g. "pnpm build exit 0">
+  ❌ <criterion>  — <what failed>
+  ⚠️ <criterion>  — <why it could not be verified>
+
+The spec's checklist was updated (committed as spec-NN-criteria / left uncommitted).
+```
+
+Then close with one of:
+
+- **All passed:** `All criteria pass. If you agree, update the spec's state to "Implemented" (or the equivalent in your repo's language) before merging this branch.`
+- **Some failed or are unverifiable:** list them, propose how to fix each failing one, and ask whether to fix them on this branch. Do not fix anything until the user says so. Unverifiable ones are for the user to check by hand.
 
 ---
 
@@ -245,3 +320,7 @@ in your repo's language) and make the final commit before merging this branch.
 **Branch creation is controlled by the `AutoCreateBranch` flag** in `specs/.spec-config.yml`. It defaults to `true` (create the branch automatically, as shown above). Set it to `false` to make Phase 3 ask `[y/N]` before creating the branch.
 
 **Per-step commits are controlled by the `AutoCommitSteps` flag** in the same file. It defaults to `false` (never commit). Set it to `true` to make Phase 4 commit each finished step as `spec-NN-step-MM`.
+
+**Pausing between steps is controlled by the `AutoContinueSteps` flag** in the same file. It defaults to `false` (pause after each step). Set it to `true` to make Phase 4 commit each step and continue to the next one without pausing, stopping only on ambiguities or errors. It forces per-step commits on, regardless of `AutoCommitSteps`.
+
+**Verifying the acceptance criteria is controlled by the `AutoVerifyCriteria` flag** in the same file. It defaults to `false` (the user verifies them). Set it to `true` to make Phase 5 run after the last step: check each criterion with real evidence, mark the passing ones as `- [x]` in the spec, and report which pass, fail or need a human.

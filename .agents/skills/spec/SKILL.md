@@ -130,12 +130,26 @@ When the content is ready (either because you had everything, or because all sec
    #   false (default) → /spec-impl never commits; committing is up to you
    #   true            → /spec-impl commits each step as spec-NN-step-MM
    AutoCommitSteps: false
+
+   # AutoContinueSteps — controls whether /spec-impl pauses between steps.
+   #   false (default) → /spec-impl pauses after each step so you can review the diff
+   #   true            → /spec-impl commits each step as spec-NN-step-MM (even if
+   #                     AutoCommitSteps is false) and moves on to the next one
+   #                     without pausing; it still stops on ambiguities or errors
+   AutoContinueSteps: false
+
+   # AutoVerifyCriteria — controls what /spec-impl does after the last step.
+   #   false (default) → /spec-impl reminds you to verify the acceptance criteria
+   #   true            → /spec-impl verifies each criterion with real evidence,
+   #                     marks the passing ones as [x] in the spec and reports
+   #                     which pass, fail or need a human check
+   AutoVerifyCriteria: false
    ```
 
 8. Confirm to the user:
    - Path of the created file.
    - Reminder: the spec is in `Draft` state. Change it to `Approved` once you have re-read it.
-   - If you just created `specs/.spec-config.yml`, mention it exists, that `AutoCreateBranch` defaults to `true` (set it to `false` to control branch creation yourself), and that `AutoCommitSteps` defaults to `false` (set it to `true` to have `/spec-impl` commit each step).
+   - If you just created `specs/.spec-config.yml`, mention it exists, that `AutoCreateBranch` defaults to `true` (set it to `false` to control branch creation yourself), that `AutoCommitSteps` defaults to `false` (set it to `true` to have `/spec-impl` commit each step), and that `AutoContinueSteps` defaults to `false` (set it to `true` to have `/spec-impl` commit each step and continue to the next one without pausing), and that `AutoVerifyCriteria` defaults to `false` (set it to `true` to have `/spec-impl` verify the acceptance criteria at the end and mark the passing ones).
    - Next step: once reviewed and approved, run `/spec-impl NN-slug` to implement it.
    - **Stop here.** Do not propose implementing the spec, writing code, or taking any further action beyond this confirmation.
 

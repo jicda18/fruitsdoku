@@ -8,4 +8,18 @@ AutoCreateBranch: true
 # AutoCommitSteps — controls whether /spec-impl commits each finished step.
 #   false (default) → /spec-impl never commits; committing is up to you
 #   true            → /spec-impl commits each step as spec-NN-step-MM
-AutoCommitSteps: false
+AutoCommitSteps: true
+
+# AutoContinueSteps — controls whether /spec-impl pauses between steps.
+#   false (default) → /spec-impl pauses after each step so you can review the diff
+#   true            → /spec-impl commits each step as spec-NN-step-MM (even if
+#                     AutoCommitSteps is false) and moves on to the next one
+#                     without pausing; it still stops on ambiguities or errors
+AutoContinueSteps: true
+
+# AutoVerifyCriteria — controls what /spec-impl does after the last step.
+#   false (default) → /spec-impl reminds you to verify the acceptance criteria
+#   true            → /spec-impl verifies each criterion with real evidence,
+#                     marks the passing ones as [x] in the spec and reports
+#                     which pass, fail or need a human check
+AutoVerifyCriteria: true

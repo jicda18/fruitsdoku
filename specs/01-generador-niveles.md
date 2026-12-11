@@ -1,6 +1,6 @@
 # SPEC 01 — Generador de niveles clasificados por deducción
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** ninguna
 > **Fecha:** 2026-12-10
 > **Objetivo:** Un script TypeScript que genera, con una semilla fija, 30 niveles con solución única por dificultad (fácil, medio y difícil), clasificados por la técnica de deducción más avanzada que necesitan, y los exporta a `levels/levels.json`.
@@ -46,11 +46,11 @@ La dificultad no depende del tamaño del tablero. Depende de qué razonamiento h
 type Difficulty = "easy" | "medium" | "hard";
 
 interface Level {
-  id: string;          // "easy-01" … "hard-30"
-  size: number;        // 6..10
-  board: number[];     // plano, fila mayor, ids de región 0..size-1 (igual que FindSolutions)
-  solution: number[];  // columna de la ficha por fila (formato no plano de FindSolutions)
-  steps: number;       // pasos que necesitó LogicSolver
+  id: string; // "easy-01" … "hard-30"
+  size: number; // 6..10
+  board: number[]; // plano, fila mayor, ids de región 0..size-1 (igual que FindSolutions)
+  solution: number[]; // columna de la ficha por fila (formato no plano de FindSolutions)
+  steps: number; // pasos que necesitó LogicSolver
 }
 
 interface LevelsFile {
@@ -69,21 +69,21 @@ interface LevelsFile {
 
 El estado es una rejilla de celdas `candidate | token | blocked`. Colocar una ficha bloquea automáticamente su fila, su columna, su región y sus 8 vecinas. Ese bloqueo no cuenta como paso propio.
 
-| Nivel | Técnica | Regla | Dificultad |
-| ----- | ------- | ----- | ---------- |
-| 1 | `single` | Una fila, columna o región tiene un solo candidato: se coloca ahí la ficha. | fácil |
-| 2 | `confinement` | Todos los candidatos de una región están en una sola fila o columna: se eliminan los demás candidatos de esa fila o columna. También a la inversa: si todos los candidatos de una fila o columna están en una sola región, se eliminan los demás candidatos de esa región. | medio |
-| 3 | `group` | Hay k regiones (2 ≤ k < N) cuyos candidatos caben en exactamente k filas o k columnas: se eliminan los demás candidatos de esas filas o columnas. También a la inversa, con k filas o columnas cuyos candidatos caben en k regiones. | difícil |
-| 3 | `contradiction` | Si colocar una ficha en un candidato dejaría sin candidatos alguna fila, columna o región (efecto inmediato, sin encadenar), ese candidato se elimina. | difícil |
+| Nivel | Técnica         | Regla                                                                                                                                                                                                                                                                      | Dificultad |
+| ----- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1     | `single`        | Una fila, columna o región tiene un solo candidato: se coloca ahí la ficha.                                                                                                                                                                                                | fácil      |
+| 2     | `confinement`   | Todos los candidatos de una región están en una sola fila o columna: se eliminan los demás candidatos de esa fila o columna. También a la inversa: si todos los candidatos de una fila o columna están en una sola región, se eliminan los demás candidatos de esa región. | medio      |
+| 3     | `group`         | Hay k regiones (2 ≤ k < N) cuyos candidatos caben en exactamente k filas o k columnas: se eliminan los demás candidatos de esas filas o columnas. También a la inversa, con k filas o columnas cuyos candidatos caben en k regiones.                                       | difícil    |
+| 3     | `contradiction` | Si colocar una ficha en un candidato dejaría sin candidatos alguna fila, columna o región (efecto inmediato, sin encadenar), ese candidato se elimina.                                                                                                                     | difícil    |
 
 ```ts
 type Technique = 1 | 2 | 3;
 
 interface LogicResult {
-  solved: boolean;       // false: hace falta adivinar, el tablero se descarta
+  solved: boolean; // false: hace falta adivinar, el tablero se descarta
   maxTechnique: Technique;
-  steps: number;         // aplicaciones de técnicas que colocaron una ficha o eliminaron algún candidato
-  solution: number[];    // solo si solved; columna por fila
+  steps: number; // aplicaciones de técnicas que colocaron una ficha o eliminaron algún candidato
+  solution: number[]; // solo si solved; columna por fila
 }
 ```
 
@@ -171,13 +171,13 @@ interface LogicResult {
 
 ## Riesgos
 
-| Riesgo | Mitigación |
-| ------ | ---------- |
+| Riesgo                                                                                               | Mitigación                                                                                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Las regiones aleatorias casi nunca producen tableros que exijan la técnica 3: «difícil» no se llena. | `--max-attempts` es configurable, y el recuento por dificultad se muestra en consola para diagnosticar. Si no basta, una spec posterior ajusta el crecimiento de regiones; esta spec no fuerza la forma. |
-| `CountSolutions` es lento en tableros de 10×10 con pocas restricciones. | Se corta en `limit = 2`. Además, `LogicSolver` se puede ejecutar antes para descartar pronto los tableros que necesitan adivinar. |
-| `group` es costoso al recorrer subconjuntos. | N ≤ 10 da como mucho 1024 subconjuntos por tipo. Solo se ejecuta cuando las técnicas 1 y 2 no producen cambios. |
-| Un bug en `LogicSolver` clasifica mal o «resuelve» con una solución incorrecta. | `verify-levels` compara cada solución con la única de `FindSolutions`, que es la referencia independiente. |
-| Las técnicas no capturan toda la dificultad percibida por una persona. | Se acepta para la v1. El formato tiene `version` por si se añaden técnicas o métricas. |
+| `CountSolutions` es lento en tableros de 10×10 con pocas restricciones.                              | Se corta en `limit = 2`. Además, `LogicSolver` se puede ejecutar antes para descartar pronto los tableros que necesitan adivinar.                                                                        |
+| `group` es costoso al recorrer subconjuntos.                                                         | N ≤ 10 da como mucho 1024 subconjuntos por tipo. Solo se ejecuta cuando las técnicas 1 y 2 no producen cambios.                                                                                          |
+| Un bug en `LogicSolver` clasifica mal o «resuelve» con una solución incorrecta.                      | `verify-levels` compara cada solución con la única de `FindSolutions`, que es la referencia independiente.                                                                                               |
+| Las técnicas no capturan toda la dificultad percibida por una persona.                               | Se acepta para la v1. El formato tiene `version` por si se añaden técnicas o métricas.                                                                                                                   |
 
 ## Qué **no** entra en esta spec
 
