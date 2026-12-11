@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Icono de Fruitsdoku: aguacate sobre un fondo verde redondeado. Arte propio. -->
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b6e07a"/>
+      <stop offset="1" stop-color="#7dbb45"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="100" height="100" rx="22" fill="url(#fondo)"/>
+  <!-- Sombra suave bajo el aguacate -->
+  <ellipse cx="50" cy="81" rx="21" ry="3.2" fill="#3d6b1f" opacity="0.25"/>
+  <g transform="translate(15 10) scale(0.7)">
+    <path d="M50 6 C38 6 33 20 30 32 C26 46 16 54 16 70 C16 86 31 96 50 96 C69 96 84 86 84 70 C84 54 74 46 70 32 C67 20 62 6 50 6 Z" fill="#3d6b1f"/>
+    <path d="M50 13 C41 13 38 24 35.5 35 C32 48 23 56 23 70 C23 83 35 90 50 90 C65 90 77 83 77 70 C77 56 68 48 64.5 35 C62 24 59 13 50 13 Z" fill="#c9e27a"/>
+    <path d="M50 22 C44 22 41.5 31 39.5 40 C37 51 30 58 30 70 C30 80 39 85 50 85 C61 85 70 80 70 70 C70 58 63 51 60.5 40 C58.5 31 56 22 50 22 Z" fill="#e6f2a8"/>
+    <circle cx="50" cy="66" r="15" fill="#8a5a2b"/>
+    <circle cx="45" cy="61" r="4" fill="#b07a45"/>
+  </g>
+</svg>

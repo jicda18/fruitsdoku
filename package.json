@@ -9,7 +9,8 @@
     "start": "node dist/main.js",
     "generate": "tsx src/generator/generate.ts",
     "verify-levels": "tsx src/generator/verify.ts",
-    "sync-levels": "tsx src/generator/sync-levels.ts"
+    "sync-levels": "tsx src/generator/sync-levels.ts",
+    "render-icons": "tsx src/branding/render-icons.ts"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +24,7 @@
   },
   "type": "module",
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^26.6.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
