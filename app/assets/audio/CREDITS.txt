@@ -1,0 +1,13 @@
+Fruitsdoku: créditos de los audios
+
+Todos los audios son CC0 1.0 (dominio público). La atribución no es
+obligatoria; se indica igualmente el origen de cada archivo.
+
+cross.wav: sintetizado con pnpm render-audio (CC0 1.0)
+place.wav: sintetizado con pnpm render-audio (CC0 1.0)
+clear.wav: sintetizado con pnpm render-audio (CC0 1.0)
+conflict.wav: sintetizado con pnpm render-audio (CC0 1.0)
+victory.wav: sintetizado con pnpm render-audio (CC0 1.0)
+tap.wav: sintetizado con pnpm render-audio (CC0 1.0)
+locked.wav: sintetizado con pnpm render-audio (CC0 1.0)
+music.wav: sintetizado con pnpm render-audio (CC0 1.0)
