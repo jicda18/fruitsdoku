@@ -9,8 +9,9 @@ Package manager is **pnpm** (pinned via `devEngines` in `package.json`).
 - `pnpm dev`: run `src/main.ts` with `tsx` in watch mode with the Node inspector on. `.vscode/launch.json` "Debug dev" wraps this.
 - `pnpm build`: type-check and compile `src/` to `dist/` with `tsc`.
 - `pnpm start`: run the compiled `dist/main.js`.
-- `pnpm generate [--seed N] [--max-attempts M]`: generate 30 unique-solution levels per difficulty (easy, medium, hard) with a seeded PRNG and write `levels/levels.json`. Defaults: seed 1, 200000 attempts. Exits 1 without writing if a difficulty cannot be filled. Same seed → byte-identical file.
-- `pnpm verify-levels`: check `levels/levels.json` (well-formed boards, unique solution matching `FindSolutions`, `LogicSolver` technique matching the difficulty, steps, ordering, ids, no duplicates). Lists failures and exits 1 if any.
+- `pnpm generate [--seed N] [--max-attempts M]`: generate boards with a seeded PRNG, repair each one to a unique solution with `MakeUnique`, keep the ones `LogicSolver` solves, and classify them by score (see "Difficulty classification" below). It writes 30 levels per difficulty to `levels/levels.json` (each with a `score`, sorted by score, then size, then `board.join(",")`) and every other valid board to `levels/pool.json`. Each difficulty needs 10 to 20 levels of each of its two sizes. Defaults: seed 1, 200000 attempts. Exits 1 without writing anything if a difficulty cannot be filled. Same seed → byte-identical files.
+- `pnpm verify-levels`: check `levels/levels.json` (well-formed boards, unique solution matching `FindSolutions`, `steps` and `score` matching `LogicSolver`, `Classify` matching the difficulty, size within `SIZE_RANGES`, at least 10 levels of each size, score not decreasing, ids, no duplicates) and, if it exists, `levels/pool.json` (version, same seed, the same per-board checks plus `difficulty`, ordering, no duplicates within the pool or with `levels.json`). Lists failures and exits 1 if any.
+- `pnpm calibrate-levels [--seed N] [--samples M]`: for each size from 6 to 10, generate, repair and solve boards until M are solved (default 500), then print the score percentiles 10/25/50/75/90, the share needing technique 3 and the share that needs guessing. Use it to set `THRESHOLDS` and `WEIGHTS` in `src/generator/Difficulty.ts`; the current values and the output that justifies them are in the decisions of `specs/04-clasificacion-dificultad.md`.
 - `pnpm sync-levels`: copy `levels/levels.json` to `app/assets/levels.json` (the Flutter app's asset; the copy is committed). Run it after every `pnpm generate`.
 - `pnpm render-icons`: render the brand SVGs in `app/assets/branding/` (`icon`, `icon_foreground`, `splash`) to PNG with `@resvg/resvg-js`. The PNGs are committed. Run it after changing the brand art, then regenerate the native icon and splash (see below).
 
@@ -40,11 +41,25 @@ Fruitsdoku is a solver/validator for an N×N region-placement puzzle. The rules 
 - `ValidateBoard(board)`: checks that a board is well formed: N is an integer ≥ 6, every id is in range, each region id forms **one 4-connected area** (BFS; an id that appears in two separate areas fails), and all N ids are used.
 - `FindSolutions(board, flat = false)`: backtracks row by row and returns **all** solutions. It tracks used columns and regions in `Uint8Array`s and checks diagonal adjacency only against the previous row (one token per row makes that enough). It returns each solution as a column index per row, or as flat cell indices when `flat` is true. It does not call `ValidateBoard`; it only range-checks the ids.
 
+### `src/generator/`
+
+- `GenerateBoard` / `GenerateBoardWithTokens(size, rng)`: place N valid tokens and grow one region from each by random 4-connected flood fill. The `WithTokens` variant also returns the seed tokens, which are always a solution of the board.
+- `FindAlternative(board, solution)`: the first solution (column per row) different from `solution`, or `null`.
+- `MakeUnique(board, solution, rng)`: up to 200 times, take an alternative solution, pick one of its tokens that is not a token of `solution` and move that cell to a 4-neighbour's region, as long as its own region stays connected. Cells of `solution` never change, so `solution` stays valid and each move kills that alternative. Returns the repaired copy, or `null`. It repairs only about 10 % of 10×10 boards, which is still enough.
+- `LogicSolver(board)`: solves like a human, by technique levels (1 `single`, 2 `confinement`, 3 `group` and `contradiction`), without guessing. It returns `solved`, `maxTechnique`, `steps` and `uses`, the count of each technique (`group` split into `group2` for k = 2 and `groupN` for k ≥ 3; their sum is `steps`).
+
+### Difficulty classification (`src/generator/Difficulty.ts`)
+
+- `score` = Σ `uses[t] × WEIGHTS[t]`, with `WEIGHTS` = `single` 1, `confinement` 2, `group2` 4, `contradiction` 5, `groupN` 7.
+- `Classify`: `score < THRESHOLDS.medium` (15) → easy, `score < THRESHOLDS.hard` (35) → medium, otherwise hard if `maxTechnique === 3`, else medium.
+- `SIZE_RANGES`: easy 6–7, medium 8–9, hard 9–10. A board goes into `levels.json` only if its size fits the difficulty its score gives (`Fits`) and there is room; otherwise it goes to the pool.
+- `levels/pool.json` (`version: 1`, the same `seed`, `boards`: `size`, `board`, `solution`, `steps`, `score`, `difficulty`, no `id`) holds the uniquely solvable boards left out of `levels.json`, either because their size does not fit their difficulty or because their difficulty or size quota was full: raw material for future level packs. It is committed, sorted by difficulty, then score, size and board, and is not copied to the app.
+
 ### `app/` structure
 
 The Flutter app (Android, iOS, Web; id `dev.cruxys.fruitsdoku`) is 100 % local and plays the levels from `app/assets/levels.json`. Material comes from the `material_ui` package. State uses `provider` with `ChangeNotifier`.
 
-- `lib/models/`: `level.dart` (`Difficulty`, `Level`, `LevelsFile` parsing; it rejects any `version` other than 1) and `progress.dart` (saved progress and its JSON).
+- `lib/models/`: `level.dart` (`Difficulty`, `Level`, `LevelsFile` parsing; it rejects any `version` other than 1; `score` is optional and not shown) and `progress.dart` (saved progress and its JSON).
 - `lib/logic/`: `board_rules.dart` (`CellMark`, tap cycle empty → cross → avocado, `conflicts`, `isSolved` by rules), `fingerprint.dart` (FNV-1a of the board, written by hand so it is stable on Web) and `unlock.dart` (level status and sequential unlock per difficulty).
 - `lib/services/`: `levels_repository.dart` (loads the asset), `progress_store.dart` (`shared_preferences` key `fruitsdoku.progress.v1`) and `theme_store.dart` (key `fruitsdoku.theme.v1`, `"system"` | `"light"` | `"dark"`; an unknown value means `system`).
 - `lib/state/`: `progress_controller.dart` (global progress, saved after every change), `game_controller.dart` (the game in progress) and `theme_controller.dart` (theme preference; the AppBar button on every screen cycles system → light → dark).
