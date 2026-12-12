@@ -21,11 +21,14 @@ double boardGap(int size) => size <= 8 ? 3 : 2;
 
 // Tablero jugable: celdas redondeadas separadas por un hueco, colores de
 // región según el tema, marcas y conflictos en rojo. Un solo detector de
-// puntero atiende a todo el tablero.
+// puntero atiende a todo el tablero y distingue el toque del arrastre: tocar
+// avanza la marca; deslizar pone X en las vacías o, si el gesto empieza en una
+// X, las borra.
 class BoardView extends StatefulWidget {
   const BoardView({super.key, this.enabled = true});
 
-  // Si es false, el tablero no acepta toques (por ejemplo, tras ganar).
+  // Si es false, el tablero no acepta toques ni arrastres (tras ganar y en el
+  // tutorial).
   final bool enabled;
 
   @override
@@ -39,6 +42,15 @@ class _BoardViewState extends State<BoardView> {
   // Celda en la que empezó el gesto y si el puntero ya ha salido de ella.
   int _startCell = 0;
   bool _leftStart = false;
+
+  // true desde que el puntero entra en una segunda celda.
+  bool _stroking = false;
+
+  // Modo del arrastre, fijado por la marca de la celda inicial.
+  bool _erase = false;
+
+  // Última posición del puntero, para pintar lo que hay entre dos eventos.
+  Offset _last = Offset.zero;
 
   @override
   void didUpdateWidget(BoardView old) {
@@ -54,23 +66,46 @@ class _BoardViewState extends State<BoardView> {
     _pointer = event.pointer;
     _startCell = cell;
     _leftStart = false;
+    _stroking = false;
+    _erase = context.read<GameController>().cells[cell] == CellMark.cross;
+    _last = event.localPosition;
   }
 
   void _onPointerMove(PointerEvent event, _Grid grid) {
-    if (event.pointer != _pointer) return;
-    if (grid.cellAt(event.localPosition) != _startCell) _leftStart = true;
+    if (!mounted || event.pointer != _pointer) return;
+    final crossed = grid.cellsOnSegment(_last, event.localPosition);
+    _last = event.localPosition;
+    if (grid.cellAt(_last) != _startCell) _leftStart = true;
+    final game = context.read<GameController>();
+    if (!_stroking) {
+      if (crossed.every((cell) => cell == _startCell)) return;
+      // Al convertirse en arrastre se pinta también la celda inicial.
+      _stroking = true;
+      game.paint(_startCell, erase: _erase);
+    }
+    for (final cell in crossed) {
+      game.paint(cell, erase: _erase);
+    }
   }
 
   void _onPointerUp(PointerUpEvent event, _Grid grid) {
     if (!mounted || event.pointer != _pointer) return;
     _onPointerMove(event, grid);
     _pointer = null;
-    // Es un toque si nunca salió de la celda inicial.
-    if (!_leftStart) context.read<GameController>().tap(_startCell);
+    final game = context.read<GameController>();
+    if (_stroking) {
+      game.endStroke();
+    } else if (!_leftStart) {
+      // Es un toque si nunca salió de la celda inicial.
+      game.tap(_startCell);
+    }
   }
 
+  // Un gesto cancelado no deshace nada: lo pintado se guarda.
   void _onPointerCancel(PointerCancelEvent event) {
-    if (event.pointer == _pointer) _pointer = null;
+    if (!mounted || event.pointer != _pointer) return;
+    _pointer = null;
+    if (_stroking) context.read<GameController>().endStroke();
   }
 
   @override
@@ -162,10 +197,39 @@ class _Grid {
     return _lineAt(point.dy) * size + _lineAt(point.dx);
   }
 
+  // Celdas que cruza el segmento de `from` a `to`, en orden y quizá repetidas.
+  List<int> cellsOnSegment(Offset from, Offset to) {
+    final delta = to - from;
+    // Puntos del segmento (de 0 a 1) en los que se cruza una frontera.
+    final cuts = <double>[0, 1];
+    for (var line = 0; line <= size; line++) {
+      final value = line == 0
+          ? 0.0
+          : line == size
+          ? side
+          : gap / 2 + line * _pitch;
+      for (final t in [(value - from.dx) / delta.dx, (value - from.dy) / delta.dy]) {
+        // Con delta 0, t es infinito o NaN y no entra.
+        if (t > 0 && t < 1) cuts.add(t);
+      }
+    }
+    cuts.sort();
+    // Entre dos cortes seguidos el segmento no cambia de celda. Los tramos de
+    // longitud casi nula (pasar justo por una esquina) no cuentan.
+    final cells = [
+      for (var i = 0; i + 1 < cuts.length; i++)
+        if (cuts[i + 1] - cuts[i] > 1e-9) cellAt(from + delta * ((cuts[i] + cuts[i + 1]) / 2)),
+      cellAt(to),
+    ];
+    return cells.nonNulls.toList();
+  }
+
+  // Distancia entre los comienzos de dos celdas seguidas.
+  double get _pitch => (side - gap) / size;
+
   // Fila o columna que corresponde a una coordenada.
   int _lineAt(double value) {
-    final pitch = (side - gap) / size;
-    return ((value - gap / 2) / pitch).floor().clamp(0, size - 1);
+    return ((value - gap / 2) / _pitch).floor().clamp(0, size - 1);
   }
 }
 
