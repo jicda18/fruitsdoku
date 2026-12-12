@@ -1,6 +1,6 @@
 # SPEC 10 — La fruta elegida es la marca, y diez frutas más
 
-> **Estado:** Aprobado
+> **Estado:** Implementado, pendiente de probar en un Android real
 > **Depende de:** SPEC 09
 > **Fecha:** 2026-12-12
 > **Objetivo:** Que la fruta elegida cambie el logo, la carga, el splash, los textos y el icono de la app, y que haya 16 frutas.
@@ -44,13 +44,13 @@ En SPEC 09 la fruta solo cambia la ficha del tablero. El usuario quiere que la a
 
 ## Criterios de aceptación
 
-- [ ] `flutter analyze` no da errores ni avisos y `flutter test` pasa.
-- [ ] `flutter build apk` y `flutter build web` terminan con éxito.
-- [ ] Hay 16 frutas y cada una tiene su versión triste (test).
-- [ ] Al elegir mango o piña cambian el encabezado, el AppBar, la insignia y los textos con su género (widget test).
-- [ ] La carga muestra la fruta guardada (widget test).
-- [ ] El manifest, los recursos generados y `index.html` cubren las 16 frutas (test).
-- [ ] En Web, al recargar, el splash y el favicon son los de la fruta elegida.
+- [x] `flutter analyze` no da errores ni avisos y `flutter test` pasa.
+- [x] `flutter build apk` y `flutter build web` terminan con éxito.
+- [x] Hay 16 frutas y cada una tiene su versión triste (test).
+- [x] Al elegir mango o piña cambian el encabezado, el AppBar, la insignia y los textos con su género (widget test).
+- [x] La carga muestra la fruta guardada (widget test).
+- [x] El manifest, los recursos generados y `index.html` cubren las 16 frutas (test).
+- [x] En Web, al recargar, el splash y el favicon son los de la fruta elegida.
 - [ ] En un Android real, el icono cambia al salir de la app y esta vuelve a abrir (comprobación humana o emulador).
 - [ ] En un Android 12 o superior, el splash muestra la fruta elegida (comprobación humana o emulador).
 
