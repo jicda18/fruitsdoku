@@ -8,6 +8,7 @@ import '../state/audio_controller.dart';
 import '../state/progress_controller.dart';
 import '../theme/palette.dart';
 import '../widgets/audio_toggles.dart';
+import '../widgets/fruit_picker.dart';
 import '../widgets/theme_toggle.dart';
 import 'game_screen.dart';
 import 'level_list_screen.dart';
@@ -23,8 +24,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressController>();
     return Scaffold(
-      // El nombre va en la cabecera; la barra lleva la ayuda, las estadísticas y
-      // los botones de efectos, música y tema.
+      // El nombre va en la cabecera; la barra lleva la ayuda, las estadísticas, la
+      // fruta y los botones de efectos, música y tema.
       appBar: AppBar(
         actions: [
           IconButton(
@@ -49,6 +50,7 @@ class HomeScreen extends StatelessWidget {
               );
             },
           ),
+          const FruitPickerButton(),
           const SfxToggle(),
           const MusicToggle(),
           const ThemeToggle(),

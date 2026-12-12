@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../logic/time_format.dart';
 import '../services/audio_engine.dart';
 import '../state/audio_controller.dart';
+import '../state/fruit_prefs_controller.dart';
 import '../state/game_controller.dart';
 import '../state/timer_prefs_controller.dart';
 
@@ -15,7 +16,7 @@ const gameHudMaxWidth = 600.0;
 
 // Barra de información de la partida: contador de aguacates colocados frente
 // al total, a la izquierda, y cronómetro ocultable, a la derecha. Necesita un
-// GameController y un TimerPrefsController en el árbol.
+// GameController, un TimerPrefsController y un FruitPrefsController en el árbol.
 class GameHud extends StatelessWidget {
   const GameHud({super.key});
 
@@ -24,6 +25,7 @@ class GameHud extends StatelessWidget {
     final game = context.watch<GameController>();
     final prefs = context.watch<TimerPrefsController>();
     final textTheme = Theme.of(context).textTheme;
+    final fruit = context.watch<FruitPrefsController>().fruit;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: gameHudMaxWidth),
@@ -35,7 +37,12 @@ class GameHud extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset('assets/avocado.svg', width: 28, height: 28),
+                  SvgPicture.asset(
+                    fruit.asset,
+                    key: const ValueKey('avocado-count-icon'),
+                    width: 28,
+                    height: 28,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     '${game.avocadoCount}/${game.level.size}',

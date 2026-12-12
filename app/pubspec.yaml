@@ -73,6 +73,7 @@ flutter:
     - assets/levels/superHard.json
     - assets/avocado.svg
     - assets/avocado_sad.svg
+    - assets/fruits/
     - assets/fonts/OFL-Baloo2.txt
     - assets/fonts/OFL-Nunito.txt
     - assets/audio/

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Naranja triste (en conflicto). Arte propio de Fruitsdoku. -->
+  <circle cx="50" cy="56" r="40" fill="#b85a00"/>
+  <circle cx="50" cy="56" r="34" fill="#ff9a1f"/>
+  <ellipse cx="34" cy="40" rx="9" ry="6" fill="#ffc266"/>
+  <circle cx="50" cy="23" r="4" fill="#6b4a24"/>
+  <path d="M51 20 C56 6 70 2 82 7 C78 20 64 25 51 20 Z" fill="#3d6b1f"/>
+  <!-- Cejas caídas, ojos y boca triste -->
+  <path d="M40 52 L46 54" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <path d="M60 52 L54 54" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="44.5" cy="58" r="2.3" fill="#3a2412"/>
+  <circle cx="55.5" cy="58" r="2.3" fill="#3a2412"/>
+  <path d="M44 68 Q50 63 56 68" fill="none" stroke="#3a2412" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Lágrima -->
+  <path d="M41 61 Q39.5 64.5 41 66 Q42.5 64.5 41 61 Z" fill="#7cc6f2"/>
+</svg>
