@@ -1,6 +1,6 @@
 # SPEC 08 — Marcar y borrar X deslizando el dedo
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 02, SPEC 05, SPEC 06
 > **Fecha:** 2026-12-12
 > **Objetivo:** Poner o borrar X en varias casillas deslizando el dedo (o el ratón) por el tablero, para descartar filas, columnas y alrededores con un solo gesto.
