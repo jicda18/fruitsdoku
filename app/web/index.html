@@ -137,6 +137,30 @@
       <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
       <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
   </picture>  
+  <!-- Propio de Fruitsdoku (no lo genera flutter_native_splash): pone la fruta
+       elegida en el splash y el favicon antes de arrancar Flutter. -->
+  <script id="fruitsdoku-fruit">
+    (function () {
+      var fruits = ['strawberry', 'lemon', 'cherry', 'grape', 'orange', 'mango', 'pineapple',
+        'watermelon', 'banana', 'dragonfruit', 'coconut', 'apple', 'kiwi', 'peach', 'pear'];
+      var name;
+      try {
+        // shared_preferences guarda en localStorage el texto en JSON.
+        name = JSON.parse(localStorage.getItem('flutter.fruitsdoku.fruit.v1'));
+      } catch (e) {
+        return;
+      }
+      if (fruits.indexOf(name) < 0) return; // el aguacate ya es el original
+      document.querySelectorAll('#splash source').forEach(function (source) { source.remove(); });
+      var image = document.querySelector('#splash img');
+      image.width = 192;
+      image.height = 192;
+      image.src = 'fruits/' + name + '.png';
+      document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(function (link) {
+        link.href = 'fruits/' + name + '-192.png';
+      });
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
