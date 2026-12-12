@@ -1,15 +1,14 @@
 import 'dart:async';
 
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../logic/time_format.dart';
 import '../services/audio_engine.dart';
 import '../state/audio_controller.dart';
-import '../state/fruit_prefs_controller.dart';
 import '../state/game_controller.dart';
 import '../state/timer_prefs_controller.dart';
+import 'fruit_image.dart';
 
 // Ancho máximo de la barra: el mismo que el del tablero.
 const gameHudMaxWidth = 600.0;
@@ -25,7 +24,6 @@ class GameHud extends StatelessWidget {
     final game = context.watch<GameController>();
     final prefs = context.watch<TimerPrefsController>();
     final textTheme = Theme.of(context).textTheme;
-    final fruit = context.watch<FruitPrefsController>().fruit;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: gameHudMaxWidth),
@@ -37,12 +35,7 @@ class GameHud extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset(
-                    fruit.asset,
-                    key: const ValueKey('avocado-count-icon'),
-                    width: 28,
-                    height: 28,
-                  ),
+                  const FruitImage(key: ValueKey('avocado-count-icon'), size: 28),
                   const SizedBox(width: 8),
                   Text(
                     '${game.avocadoCount}/${game.level.size}',

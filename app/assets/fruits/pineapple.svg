@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Piña. Arte propio de Fruitsdoku. -->
+  <path d="M50 38 L22 20 L39 24 L31 5 L45 17 L50 1 L55 17 L69 5 L61 24 L78 20 Z" fill="#3d6b1f"/>
+  <ellipse cx="50" cy="63" rx="31" ry="35" fill="#8a5a12"/>
+  <ellipse cx="50" cy="63" rx="26" ry="30" fill="#ffc42e"/>
+  <path d="M29 46 L68 86 M42 36 L75 70 M25 63 L49 90 M71 46 L32 86 M58 36 L25 70 M75 63 L51 90" fill="none" stroke="#c98a0c" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

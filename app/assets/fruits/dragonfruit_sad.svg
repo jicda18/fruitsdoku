@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Pitahaya triste (en conflicto). Arte propio de Fruitsdoku. -->
+  <path d="M50 24 C74 24 86 42 86 60 C86 80 70 95 50 95 C30 95 14 80 14 60 C14 42 26 24 50 24 Z" fill="#96104f"/>
+  <path d="M50 30 C70 30 80 45 80 60 C80 76 67 89 50 89 C33 89 20 76 20 60 C20 45 30 30 50 30 Z" fill="#f0388a"/>
+  <path d="M38 29 L30 6 L50 24 L56 3 L62 26 L78 12 L72 36 Z" fill="#5b9a2e"/>
+  <path d="M20 50 L3 38 L24 37 Z" fill="#5b9a2e"/>
+  <path d="M80 50 L97 38 L76 37 Z" fill="#5b9a2e"/>
+  <path d="M19 70 L5 66 L17 58 Z" fill="#5b9a2e"/>
+  <path d="M81 70 L95 66 L83 58 Z" fill="#5b9a2e"/>
+  <ellipse cx="34" cy="44" rx="6" ry="8" fill="#f878b0"/>
+  <!-- Cejas caídas, ojos y boca triste -->
+  <path d="M40 54 L46 56" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <path d="M60 54 L54 56" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="44.5" cy="60" r="2.3" fill="#3a2412"/>
+  <circle cx="55.5" cy="60" r="2.3" fill="#3a2412"/>
+  <path d="M44 70 Q50 65 56 70" fill="none" stroke="#3a2412" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Lágrima -->
+  <path d="M41 63 Q39.5 66.5 41 68 Q42.5 66.5 41 63 Z" fill="#7cc6f2"/>
+</svg>

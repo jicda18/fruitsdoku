@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fruitsdoku/models/fruit.dart';
@@ -28,8 +29,58 @@ Future<void> openEasy1(WidgetTester tester, LevelsFile levels) async {
 }
 
 void main() {
+  testWidgets('cada fruta tiene sus dos dibujos', (tester) async {
+    expect(Fruit.values, hasLength(16));
+    await tester.runAsync(() async {
+      for (final fruit in Fruit.values) {
+        for (final asset in [fruit.asset, fruit.sadAsset]) {
+          expect(await rootBundle.loadString(asset), contains('<svg'), reason: asset);
+        }
+      }
+    });
+  });
+
+  testWidgets('la fruta es la marca y los textos concuerdan', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('fruit-picker')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('fruit-pineapple')));
+    await tester.tap(find.byKey(const ValueKey('fruit-pineapple')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Una piña por fila, columna y región'), findsOneWidget);
+    expect(find.byType(SvgPicture), findsNWidgets(2)); // encabezado y botón
+    for (final element in find.byType(SvgPicture).evaluate()) {
+      final loader = (element.widget as SvgPicture).bytesLoader as SvgAssetLoader;
+      expect(loader.assetName, Fruit.pineapple.asset);
+    }
+
+    await tester.tap(find.byKey(const ValueKey('help')));
+    await tester.pumpAndSettle();
+    expect(find.text('Una piña por fila y columna'), findsOneWidget);
+    // El AppBar y el dibujo del tablero de ejemplo.
+    expect(assetOf(tester, find.byKey(const ValueKey('avocado-1'))), Fruit.pineapple.asset);
+    expect(assetOf(tester, find.byType(AppBar).last), Fruit.pineapple.asset);
+  });
+
+  testWidgets('el selector con 16 frutas cabe en un móvil de 360 px', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('fruit-picker')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.byKey(const ValueKey('fruit-pear')));
+    await tester.tap(find.byKey(const ValueKey('fruit-pear')));
+    await tester.pumpAndSettle();
+    expect(find.text('Una pera por fila, columna y región'), findsOneWidget);
+  });
+
   test('un valor desconocido o de otro tipo es aguacate', () async {
-    for (final value in <Object>['kiwi', 3]) {
+    for (final value in <Object>['guayaba', 3]) {
       SharedPreferences.setMockInitialValues({FruitPrefsStore.key: value});
       expect(await FruitPrefsStore().load(), Fruit.avocado);
     }

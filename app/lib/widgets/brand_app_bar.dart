@@ -1,10 +1,10 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'audio_toggles.dart';
+import 'fruit_image.dart';
 import 'theme_toggle.dart';
 
-// AppBar común a todas las pantallas: el aguacate y «Fruitsdoku», con el
+// AppBar común a todas las pantallas: la fruta elegida y «Fruitsdoku», con el
 // contexto de la pantalla debajo (si lo hay), las acciones propias y, al
 // final, los botones de efectos, música y tema.
 class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -26,7 +26,7 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SvgPicture.asset('assets/avocado.svg', width: 30, height: 30),
+          const FruitImage(size: 30),
           const SizedBox(width: 8),
           Column(
             mainAxisSize: MainAxisSize.min,

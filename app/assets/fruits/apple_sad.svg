@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Manzana triste (en conflicto). Arte propio de Fruitsdoku. -->
+  <path d="M50 28 C58 20 76 18 86 30 C96 44 92 66 80 82 C72 93 62 96 50 91 C38 96 28 93 20 82 C8 66 4 44 14 30 C24 18 42 20 50 28 Z" fill="#8f1420"/>
+  <path d="M50 34 C58 26 73 24 81 34 C89 46 86 63 75 77 C68 86 60 89 50 84 C40 89 32 86 25 77 C14 63 11 46 19 34 C27 24 42 26 50 34 Z" fill="#e0313f"/>
+  <ellipse cx="28" cy="45" rx="6" ry="10" fill="#f58a8f"/>
+  <path d="M50 30 C50 20 52 12 58 5" fill="none" stroke="#6b4a24" stroke-width="5" stroke-linecap="round"/>
+  <path d="M54 17 C62 6 76 6 84 12 C76 24 63 26 54 17 Z" fill="#3d6b1f"/>
+  <!-- Cejas caídas, ojos y boca triste -->
+  <path d="M40 50 L46 52" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <path d="M60 50 L54 52" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="44.5" cy="56" r="2.3" fill="#3a2412"/>
+  <circle cx="55.5" cy="56" r="2.3" fill="#3a2412"/>
+  <path d="M44 66 Q50 61 56 66" fill="none" stroke="#3a2412" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Lágrima -->
+  <path d="M41 59 Q39.5 62.5 41 64 Q42.5 62.5 41 59 Z" fill="#7cc6f2"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Durazno triste (en conflicto). Arte propio de Fruitsdoku. -->
+  <path d="M50 27 C60 16 80 18 89 34 C98 52 90 76 72 88 C64 93 56 95 50 93 C44 95 36 93 28 88 C10 76 2 52 11 34 C20 18 40 16 50 27 Z" fill="#b8472f"/>
+  <path d="M50 34 C60 23 75 25 83 38 C90 53 84 72 69 82 C62 87 55 88 50 87 C45 88 38 87 31 82 C16 72 10 53 17 38 C25 25 40 23 50 34 Z" fill="#ff9f6e"/>
+  <path d="M50 34 C60 23 75 25 83 38 C87 46 86 56 83 63 C78 46 66 36 50 34 Z" fill="#f4706a"/>
+  <path d="M50 33 C56 45 58 56 55 66" fill="none" stroke="#b8472f" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="27" cy="50" rx="5" ry="8" fill="#ffc9a3"/>
+  <path d="M50 27 C50 12 62 3 80 5 C77 20 64 28 50 27 Z" fill="#3d6b1f"/>
+  <!-- Cejas caídas, ojos y boca triste -->
+  <path d="M32 54 L38 56" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <path d="M52 54 L46 56" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="36.5" cy="60" r="2.3" fill="#3a2412"/>
+  <circle cx="47.5" cy="60" r="2.3" fill="#3a2412"/>
+  <path d="M36 70 Q42 65 48 70" fill="none" stroke="#3a2412" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Lágrima -->
+  <path d="M33 63 Q31.5 66.5 33 68 Q34.5 66.5 33 63 Z" fill="#7cc6f2"/>
+</svg>

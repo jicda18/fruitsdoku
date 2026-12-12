@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Sandía triste (en conflicto). Arte propio de Fruitsdoku. -->
+  <path d="M4 34 L96 34 C96 66 76 90 50 90 C24 90 4 66 4 34 Z" fill="#2f6b23"/>
+  <path d="M10 34 L90 34 C90 62 72 83 50 83 C28 83 10 62 10 34 Z" fill="#d9f0a8"/>
+  <path d="M16 34 L84 34 C84 58 69 76 50 76 C31 76 16 58 16 34 Z" fill="#f0424f"/>
+  <ellipse cx="27" cy="43" rx="2.3" ry="3.4" fill="#3a2412"/>
+  <ellipse cx="73" cy="43" rx="2.3" ry="3.4" fill="#3a2412"/>
+  <ellipse cx="31" cy="58" rx="2.3" ry="3.4" fill="#3a2412"/>
+  <ellipse cx="69" cy="58" rx="2.3" ry="3.4" fill="#3a2412"/>
+  <ellipse cx="50" cy="69" rx="2.3" ry="3.4" fill="#3a2412"/>
+  <!-- Cejas caídas, ojos y boca triste -->
+  <path d="M40 41 L46 43" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <path d="M60 41 L54 43" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="44.5" cy="47" r="2.3" fill="#3a2412"/>
+  <circle cx="55.5" cy="47" r="2.3" fill="#3a2412"/>
+  <path d="M44 57 Q50 52 56 57" fill="none" stroke="#3a2412" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Lágrima -->
+  <path d="M41 50 Q39.5 53.5 41 55 Q42.5 53.5 41 50 Z" fill="#7cc6f2"/>
+</svg>

@@ -1,16 +1,36 @@
-// Frutas que puede llevar la ficha del tablero. El aguacate es la de marca y la
-// que se usa por defecto.
+// Frutas que puede elegir el jugador: la ficha del tablero y la marca de la app.
+// El aguacate es la que se usa por defecto. El nombre de cada valor es el que se
+// guarda, el del archivo del dibujo y el del icono de la app.
 enum Fruit {
-  avocado('Aguacate', 'assets/avocado.svg', 'assets/avocado_sad.svg'),
-  strawberry('Fresa', 'assets/fruits/strawberry.svg', 'assets/fruits/strawberry_sad.svg'),
-  lemon('Limón', 'assets/fruits/lemon.svg', 'assets/fruits/lemon_sad.svg'),
-  cherry('Cereza', 'assets/fruits/cherry.svg', 'assets/fruits/cherry_sad.svg'),
-  grape('Uva', 'assets/fruits/grape.svg', 'assets/fruits/grape_sad.svg'),
-  orange('Naranja', 'assets/fruits/orange.svg', 'assets/fruits/orange_sad.svg');
+  avocado('Aguacate', 'aguacates'),
+  strawberry('Fresa', 'fresas', feminine: true),
+  lemon('Limón', 'limones'),
+  cherry('Cereza', 'cerezas', feminine: true),
+  grape('Uva', 'uvas', feminine: true),
+  orange('Naranja', 'naranjas', feminine: true),
+  mango('Mango', 'mangos'),
+  pineapple('Piña', 'piñas', feminine: true),
+  watermelon('Sandía', 'sandías', feminine: true),
+  banana('Banano', 'bananos'),
+  dragonfruit('Pitahaya', 'pitahayas', feminine: true),
+  coconut('Coco', 'cocos'),
+  apple('Manzana', 'manzanas', feminine: true),
+  kiwi('Kiwi', 'kiwis'),
+  peach('Durazno', 'duraznos'),
+  pear('Pera', 'peras', feminine: true);
 
-  const Fruit(this.label, this.asset, this.sadAsset);
+  const Fruit(this.label, this.plural, {this.feminine = false});
 
   final String label;
-  final String asset;
-  final String sadAsset; // cara triste, para las fichas en conflicto
+  final String plural;
+  final bool feminine; // género, para que los textos concuerden
+
+  // El aguacate, la fruta original, tiene sus dibujos fuera de la carpeta.
+  String get _path => this == avocado ? 'assets/avocado' : 'assets/fruits/$name';
+  String get asset => '$_path.svg';
+  String get sadAsset => '${_path}_sad.svg'; // para las fichas en conflicto
+
+  String get singular => label.toLowerCase(); // «mango»
+  String get un => feminine ? 'una' : 'un';
+  String get el => feminine ? 'la' : 'el';
 }

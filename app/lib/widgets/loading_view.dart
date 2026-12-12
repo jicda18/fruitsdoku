@@ -1,11 +1,11 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/motion.dart';
+import 'fruit_image.dart';
 
 const _hopDuration = Duration(milliseconds: 550);
 
-// Pantalla de carga: el aguacate salta en bucle sobre su sombra. Con «reducir
+// Pantalla de carga: la fruta elegida salta en bucle sobre su sombra. Con «reducir
 // movimiento» se queda quieto.
 class LoadingView extends StatefulWidget {
   const LoadingView({super.key});
@@ -50,7 +50,7 @@ class _LoadingViewState extends State<LoadingView> with SingleTickerProviderStat
                 child: Stack(
                   alignment: Alignment.bottomCenter,
                   children: [
-                    // La sombra se encoge cuando el aguacate sube.
+                    // La sombra se encoge cuando la fruta sube.
                     Container(
                       width: 60 - 24 * up.value,
                       height: 8,
@@ -61,11 +61,9 @@ class _LoadingViewState extends State<LoadingView> with SingleTickerProviderStat
                     ),
                     Positioned(
                       bottom: 6 + 26 * up.value,
-                      child: SvgPicture.asset(
-                        'assets/avocado.svg',
-                        key: const ValueKey('loading-avocado'),
-                        width: 96,
-                        height: 96,
+                      child: const FruitImage(
+                        key: ValueKey('loading-avocado'),
+                        size: 96,
                       ),
                     ),
                   ],

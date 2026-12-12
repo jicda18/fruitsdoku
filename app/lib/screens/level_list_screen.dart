@@ -1,4 +1,3 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -11,6 +10,7 @@ import '../state/size_prefs_controller.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
 import '../widgets/brand_app_bar.dart';
+import '../widgets/fruit_image.dart';
 import 'game_screen.dart';
 
 const _tileDuration = Duration(milliseconds: 200);
@@ -375,11 +375,9 @@ class _LevelTile extends StatelessWidget {
         color: color,
         key: const ValueKey('status-inProgress'),
       ),
-      LevelStatus.completed => SvgPicture.asset(
-        'assets/avocado.svg',
-        width: 18,
-        height: 18,
-        key: const ValueKey('status-completed'),
+      LevelStatus.completed => const FruitImage(
+        key: ValueKey('status-completed'),
+        size: 18,
       ),
     };
     final shape = RoundedRectangleBorder(

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../logic/board_rules.dart' show CellMark;
 import '../services/audio_engine.dart';
 import '../state/audio_controller.dart';
+import '../state/fruit_prefs_controller.dart';
 import '../state/game_controller.dart';
 import '../theme/motion.dart';
 import '../tutorial/tutorial_pages.dart';
@@ -25,7 +26,6 @@ class _TutorialScreenState extends State<TutorialScreen> {
   final PageController _controller = PageController();
   int _page = 0;
 
-  bool get _isLast => _page == tutorialPages.length - 1;
 
   @override
   void dispose() {
@@ -52,6 +52,8 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final pages = tutorialPagesFor(context.watch<FruitPrefsController>().fruit);
+    final isLast = _page == pages.length - 1;
     return Scaffold(
       appBar: const BrandAppBar(subtitle: 'Cómo se juega'),
       body: SafeArea(
@@ -64,19 +66,19 @@ class _TutorialScreenState extends State<TutorialScreen> {
                   child: PageView.builder(
                     key: const ValueKey('tutorial-pages'),
                     controller: _controller,
-                    itemCount: tutorialPages.length,
+                    itemCount: pages.length,
                     onPageChanged: (page) => setState(() => _page = page),
-                    itemBuilder: (context, index) => _TutorialPageView(page: tutorialPages[index]),
+                    itemBuilder: (context, index) => _TutorialPageView(page: pages[index]),
                   ),
                 ),
-                _Dots(count: tutorialPages.length, current: _page),
+                _Dots(count: pages.length, current: _page),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // En la última página no hay nada que saltar.
-                      if (_isLast)
+                      if (isLast)
                         const SizedBox.shrink()
                       else
                         TextButton(
@@ -84,7 +86,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                           onPressed: _close,
                           child: const Text('Saltar'),
                         ),
-                      if (_isLast)
+                      if (isLast)
                         FilledButton(
                           key: const ValueKey('tutorial-done'),
                           onPressed: _close,

@@ -6,6 +6,7 @@ import '../models/fruit.dart';
 import '../services/audio_engine.dart';
 import '../state/audio_controller.dart';
 import '../state/fruit_prefs_controller.dart';
+import 'fruit_image.dart';
 
 // Botón que abre la hoja para elegir la fruta del tablero. Su icono es la fruta
 // elegida.
@@ -14,11 +15,10 @@ class FruitPickerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fruit = context.watch<FruitPrefsController>().fruit;
     return IconButton(
       key: const ValueKey('fruit-picker'),
       tooltip: 'Elegir fruta',
-      icon: SvgPicture.asset(fruit.asset, width: 24, height: 24),
+      icon: const FruitImage(size: 24),
       onPressed: () {
         context.read<AudioController>().play(Sfx.tap);
         showModalBottomSheet<void>(
