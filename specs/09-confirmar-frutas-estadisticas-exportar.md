@@ -1,6 +1,6 @@
 # SPEC 09 — Confirmar reinicio, frutas, estadísticas y exportar el progreso
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 02, SPEC 03, SPEC 05, SPEC 06, SPEC 07
 > **Fecha:** 2026-12-12
 > **Objetivo:** Evitar reinicios por accidente, dejar elegir la fruta del tablero, mostrar estadísticas y poder llevar el progreso a otro dispositivo.
@@ -82,17 +82,17 @@ Un toque en «Reiniciar» borra la partida sin preguntar. La ficha es siempre un
 
 ## Criterios de aceptación
 
-- [ ] `flutter analyze` en `app/` no da errores ni avisos.
-- [ ] `flutter test` en `app/` pasa todos los tests.
-- [ ] `flutter build apk` y `flutter build web` terminan con éxito.
-- [ ] Reiniciar con marcas pide confirmación y «Cancelar» las conserva (widget test).
-- [ ] Reiniciar sin marcas no pide confirmación (widget test).
-- [ ] Mejorar un récord lo guarda y muestra «¡Nuevo récord!» (test).
-- [ ] La pantalla de estadísticas muestra los completados por dificultad y tamaño (widget test).
-- [ ] La fruta elegida se ve en el tablero y se mantiene al reabrir la app (widget test).
-- [ ] Exportar e importar recupera el progreso, y cada regla de la fusión se cumple (tests).
-- [ ] Un texto inválido no cambia el progreso (test).
-- [ ] `CLAUDE.md` documenta lo nuevo.
+- [x] `flutter analyze` en `app/` no da errores ni avisos.
+- [x] `flutter test` en `app/` pasa todos los tests.
+- [x] `flutter build apk` y `flutter build web` terminan con éxito.
+- [x] Reiniciar con marcas pide confirmación y «Cancelar» las conserva (widget test).
+- [x] Reiniciar sin marcas no pide confirmación (widget test).
+- [x] Mejorar un récord lo guarda y muestra «¡Nuevo récord!» (test).
+- [x] La pantalla de estadísticas muestra los completados por dificultad y tamaño (widget test).
+- [x] La fruta elegida se ve en el tablero y se mantiene al reabrir la app (widget test).
+- [x] Exportar e importar recupera el progreso, y cada regla de la fusión se cumple (tests).
+- [x] Un texto inválido no cambia el progreso (test).
+- [x] `CLAUDE.md` documenta lo nuevo.
 - [ ] En un móvil, las seis frutas se distinguen bien sobre los colores de región (comprobación humana).
 
 ## Decisiones

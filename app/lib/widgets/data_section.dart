@@ -158,6 +158,8 @@ class _ImportDialogState extends State<_ImportDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('Importar progreso', textAlign: TextAlign.center),
+    // Con el teclado abierto en un móvil pequeño no cabría entero.
+    scrollable: true,
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
