@@ -1,6 +1,6 @@
 # SPEC 10 — La fruta elegida es la marca, y diez frutas más
 
-> **Estado:** Implementado, pendiente de probar en un Android real
+> **Estado:** Implementado
 > **Depende de:** SPEC 09
 > **Fecha:** 2026-12-12
 > **Objetivo:** Que la fruta elegida cambie el logo, la carga, el splash, los textos y el icono de la app, y que haya 16 frutas.
