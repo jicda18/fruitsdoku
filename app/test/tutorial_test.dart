@@ -117,6 +117,27 @@ void main() {
       expect(find.text(tutorialPages[1].title), findsOneWidget);
     });
 
+    testWidgets('la página 4 explica el gesto y deslizar sobre su ejemplo no pinta', (
+      tester,
+    ) async {
+      await openTutorial(tester);
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(_next);
+        await tester.pumpAndSettle();
+      }
+      expect(tutorialPages[3].body, contains('Desliza'));
+      expect(find.text(tutorialPages[3].body), findsOneWidget);
+      // La celda 3 está vacía en el ejemplo: el gesto cambia de página.
+      await tester.drag(find.byKey(const ValueKey('cell-3')), const Offset(-400, 0));
+      await tester.pumpAndSettle();
+      expect(find.text(tutorialPages[4].title), findsOneWidget);
+      await tester.drag(find.byKey(const ValueKey('cell-3')), const Offset(400, 0));
+      await tester.pumpAndSettle();
+      expect(find.text(tutorialPages[3].title), findsOneWidget);
+      expect(find.byKey(const ValueKey('cross-3')), findsNothing);
+      expect(find.byKey(const ValueKey('cross-4')), findsNothing);
+    });
+
     testWidgets('la página 3 dibuja los aguacates en conflicto', (tester) async {
       await openTutorial(tester);
       for (var i = 0; i < 2; i++) {
