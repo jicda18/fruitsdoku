@@ -74,7 +74,8 @@ final tutorialPages = <TutorialPage>[
     title: 'Cómo se marca',
     body:
         'Un toque pone una X, otro un aguacate y otro vacía la celda. '
-        'La X sirve para descartar las celdas donde no puede ir.',
+        'La X sirve para descartar. Desliza para poner varias X, o empieza en '
+        'una X para borrarlas.',
     cells: _marks(avocados: const [1], crosses: const [0, 2, 5, 6, 7]),
   ),
   TutorialPage(

@@ -1,6 +1,6 @@
 # SPEC 08 — Marcar y borrar X deslizando el dedo
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 02, SPEC 05, SPEC 06
 > **Fecha:** 2026-12-12
 > **Objetivo:** Poner o borrar X en varias casillas deslizando el dedo (o el ratón) por el tablero, para descartar filas, columnas y alrededores con un solo gesto.
@@ -115,20 +115,20 @@ CLAUDE.md
 
 ## Criterios de aceptación
 
-- [ ] `flutter analyze` en `app/` no da errores ni avisos.
-- [ ] `flutter test` en `app/` pasa todos los tests.
-- [ ] `flutter build apk` y `flutter build web` terminan con éxito.
-- [ ] Deslizar de un extremo a otro de una fila vacía pone X en todas sus casillas (hay un widget test).
-- [ ] Un gesto que empieza en una X borra las X por las que pasa y no pone ninguna (hay un widget test).
-- [ ] Ningún arrastre cambia un aguacate, empiece donde empiece (hay un widget test).
-- [ ] Un arrastre que empieza sobre un aguacate pone X en las vacías (hay un widget test).
-- [ ] Un gesto rápido con un solo evento de movimiento no deja casillas sin marcar en el recorrido (hay un widget test).
-- [ ] Un toque, incluso con un movimiento pequeño dentro de la casilla, sigue el ciclo vacía → X → aguacate → vacía (hay un widget test).
-- [ ] Cada casilla cambiada al deslizar suena una vez y no vibra (hay un widget test).
-- [ ] Salir del nivel después de deslizar y volver a entrar muestra las mismas X (hay un widget test).
-- [ ] La página 4 del tutorial menciona el gesto y deslizar sobre sus ejemplos sigue cambiando de página.
-- [ ] `lib/logic/board_rules.dart`, `lib/models/progress.dart`, `src/` y `levels/` no cambian.
-- [ ] `CLAUDE.md` documenta el gesto.
+- [x] `flutter analyze` en `app/` no da errores ni avisos.
+- [x] `flutter test` en `app/` pasa todos los tests.
+- [x] `flutter build apk` y `flutter build web` terminan con éxito.
+- [x] Deslizar de un extremo a otro de una fila vacía pone X en todas sus casillas (hay un widget test).
+- [x] Un gesto que empieza en una X borra las X por las que pasa y no pone ninguna (hay un widget test).
+- [x] Ningún arrastre cambia un aguacate, empiece donde empiece (hay un widget test).
+- [x] Un arrastre que empieza sobre un aguacate pone X en las vacías (hay un widget test).
+- [x] Un gesto rápido con un solo evento de movimiento no deja casillas sin marcar en el recorrido (hay un widget test).
+- [x] Un toque, incluso con un movimiento pequeño dentro de la casilla, sigue el ciclo vacía → X → aguacate → vacía (hay un widget test).
+- [x] Cada casilla cambiada al deslizar suena una vez y no vibra (hay un widget test).
+- [x] Salir del nivel después de deslizar y volver a entrar muestra las mismas X (hay un widget test).
+- [x] La página 4 del tutorial menciona el gesto y deslizar sobre sus ejemplos sigue cambiando de página.
+- [x] `lib/logic/board_rules.dart`, `lib/models/progress.dart`, `src/` y `levels/` no cambian.
+- [x] `CLAUDE.md` documenta el gesto.
 - [ ] En un móvil Android, deslizar por un tablero de 12×12 marca las casillas que el usuario espera (comprobación humana).
 - [ ] En Chrome, deslizar con el ratón marca las casillas y no selecciona ni arrastra la página (comprobación humana).
 
