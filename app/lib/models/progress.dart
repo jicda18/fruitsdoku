@@ -6,23 +6,36 @@ import 'level.dart';
 
 // Progreso de un nivel.
 class LevelProgress {
-  const LevelProgress({required this.fp, this.completed = false, this.cells, this.elapsedMs = 0});
+  const LevelProgress({
+    required this.fp,
+    this.completed = false,
+    this.cells,
+    this.elapsedMs = 0,
+    this.bestMs,
+    this.completedAt,
+  });
 
   final String fp; // huella del board con el que se guardó
   final bool completed;
   final List<CellMark>? cells; // tablero en curso, o null si no hay partida
   final int elapsedMs; // tiempo de la partida en curso; 0 si no hay partida
+  final int? bestMs; // mejor tiempo al completarlo, o null si no se conoce
+  final int? completedAt; // primera vez que se completó (epoch en ms)
 
   LevelProgress copyWith({
     bool? completed,
     List<CellMark>? cells,
     int? elapsedMs,
+    int? bestMs,
+    int? completedAt,
     bool clearCells = false,
   }) => LevelProgress(
     fp: fp,
     completed: completed ?? this.completed,
     cells: clearCells ? null : (cells ?? this.cells),
     elapsedMs: elapsedMs ?? this.elapsedMs,
+    bestMs: bestMs ?? this.bestMs,
+    completedAt: completedAt ?? this.completedAt,
   );
 
   Map<String, Object?> toJson() => {
@@ -30,6 +43,8 @@ class LevelProgress {
     'completed': completed,
     'cells': cells?.map((mark) => mark.index).toList(),
     'elapsedMs': elapsedMs,
+    'bestMs': ?bestMs,
+    'completedAt': ?completedAt,
   };
 }
 
@@ -75,6 +90,8 @@ class Progress {
         completed: raw['completed'] == true,
         cells: _parseCells(raw['cells'], level.size),
         elapsedMs: _parseElapsed(raw['elapsedMs']),
+        bestMs: _parseOptional(raw['bestMs']),
+        completedAt: _parseOptional(raw['completedAt']),
       );
     }
     return Progress(result);
@@ -82,6 +99,9 @@ class Progress {
 
   // Un tiempo ausente, no entero o negativo vale 0.
   static int _parseElapsed(Object? raw) => raw is int && raw >= 0 ? raw : 0;
+
+  // Un valor ausente, no entero o negativo es null.
+  static int? _parseOptional(Object? raw) => raw is int && raw >= 0 ? raw : null;
 
   // Devuelve null si las celdas no existen o no tienen el formato esperado.
   static List<CellMark>? _parseCells(Object? raw, int size) {

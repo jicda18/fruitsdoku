@@ -155,7 +155,7 @@ void main() {
     // Se completan los 100 primeros.
     final progress = tester.element(find.byType(GridView)).read<ProgressController>();
     for (final level in file.levels[Difficulty.easy]!.take(100)) {
-      progress.markCompleted(level);
+      progress.markCompleted(level, elapsed: Duration.zero);
     }
     await tester.pumpAndSettle();
     final target = find.byKey(const ValueKey('level-easy-100'));
@@ -174,7 +174,7 @@ void main() {
 
     // Sin niveles pendientes el botón desaparece.
     for (final level in file.levels[Difficulty.easy]!) {
-      progress.markCompleted(level);
+      progress.markCompleted(level, elapsed: Duration.zero);
     }
     await tester.pumpAndSettle();
     expect(button, findsNothing);

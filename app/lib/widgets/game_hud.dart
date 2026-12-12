@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -9,13 +8,14 @@ import '../services/audio_engine.dart';
 import '../state/audio_controller.dart';
 import '../state/game_controller.dart';
 import '../state/timer_prefs_controller.dart';
+import 'fruit_image.dart';
 
 // Ancho máximo de la barra: el mismo que el del tablero.
 const gameHudMaxWidth = 600.0;
 
 // Barra de información de la partida: contador de aguacates colocados frente
 // al total, a la izquierda, y cronómetro ocultable, a la derecha. Necesita un
-// GameController y un TimerPrefsController en el árbol.
+// GameController, un TimerPrefsController y un FruitPrefsController en el árbol.
 class GameHud extends StatelessWidget {
   const GameHud({super.key});
 
@@ -35,7 +35,7 @@ class GameHud extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset('assets/avocado.svg', width: 28, height: 28),
+                  const FruitImage(key: ValueKey('avocado-count-icon'), size: 28),
                   const SizedBox(width: 8),
                   Text(
                     '${game.avocadoCount}/${game.level.size}',

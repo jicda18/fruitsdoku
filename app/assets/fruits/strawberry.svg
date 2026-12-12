@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Fresa. Arte propio de Fruitsdoku. -->
+  <path d="M50 96 C36 90 10 66 10 44 C10 28 22 20 34 20 C41 20 46 23 50 25 C54 23 59 20 66 20 C78 20 90 28 90 44 C90 66 64 90 50 96 Z" fill="#a81f2d"/>
+  <path d="M50 89 C38 82 17 62 17 45 C17 33 25 27 35 27 C42 27 46 30 50 32 C54 30 58 27 65 27 C75 27 83 33 83 45 C83 62 62 82 50 89 Z" fill="#e8404f"/>
+  <ellipse cx="27" cy="43" rx="2.2" ry="3" fill="#ffe08a"/>
+  <ellipse cx="73" cy="43" rx="2.2" ry="3" fill="#ffe08a"/>
+  <ellipse cx="30" cy="61" rx="2.2" ry="3" fill="#ffe08a"/>
+  <ellipse cx="70" cy="61" rx="2.2" ry="3" fill="#ffe08a"/>
+  <ellipse cx="50" cy="39" rx="2.2" ry="3" fill="#ffe08a"/>
+  <ellipse cx="50" cy="79" rx="2.2" ry="3" fill="#ffe08a"/>
+  <path d="M50 30 L35 34 L39 23 L24 18 L40 14 L50 4 L60 14 L76 18 L61 23 L65 34 Z" fill="#3d6b1f"/>
+</svg>

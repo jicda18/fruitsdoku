@@ -137,7 +137,9 @@ void main() {
       expect(text(tester, _timerText), '0:04');
 
       await tester.tap(find.byKey(const ValueKey('restart')));
-      await tester.pump();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('restart-confirm')));
+      await tester.pumpAndSettle();
       expect(text(tester, _timerText), '0:00');
       await tester.pump(const Duration(seconds: 2));
       expect(text(tester, _timerText), '0:02');

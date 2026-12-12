@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fruitsdoku/models/level.dart';
+import 'package:fruitsdoku/services/fruit_prefs_store.dart';
+import 'package:fruitsdoku/state/fruit_prefs_controller.dart';
 import 'package:fruitsdoku/state/game_controller.dart';
 import 'package:fruitsdoku/theme/app_theme.dart';
 import 'package:fruitsdoku/theme/palette.dart';
@@ -30,8 +32,11 @@ void main() {
       MaterialApp(
         theme: buildLightTheme(),
         home: Scaffold(
-          body: ChangeNotifierProvider.value(
-            value: game,
+          body: MultiProvider(
+            providers: [
+              ChangeNotifierProvider.value(value: game),
+              ChangeNotifierProvider(create: (_) => FruitPrefsController(FruitPrefsStore())),
+            ],
             child: const Center(child: BoardView()),
           ),
         ),

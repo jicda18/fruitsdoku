@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../logic/board_rules.dart';
+import '../models/fruit.dart';
+import '../state/fruit_prefs_controller.dart';
 import '../state/game_controller.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
@@ -114,6 +116,7 @@ class _BoardViewState extends State<BoardView> {
     final level = game.level;
     final cells = game.cells;
     final conflicts = game.conflicts;
+    final fruit = context.watch<FruitPrefsController>().fruit;
     final theme = Theme.of(context);
     final regionColors = regionColorsFor(theme.brightness);
     final gap = boardGap(level.size);
@@ -164,6 +167,7 @@ class _BoardViewState extends State<BoardView> {
                             side: cellSide,
                             color: regionColors[level.board[row * level.size + col]],
                             mark: cells[row * level.size + col],
+                            fruit: fruit,
                             conflict: conflicts.contains(row * level.size + col),
                             // Solo para los lectores de pantalla; los punteros
                             // los atiende el detector del tablero.
@@ -241,6 +245,7 @@ class _Cell extends StatefulWidget {
     required this.side,
     required this.color,
     required this.mark,
+    required this.fruit,
     required this.conflict,
     required this.onTap,
   });
@@ -251,6 +256,7 @@ class _Cell extends StatefulWidget {
   final double side;
   final Color color;
   final CellMark mark;
+  final Fruit fruit;
   final bool conflict;
   final VoidCallback? onTap;
 
@@ -331,7 +337,7 @@ class _CellState extends State<_Cell> with SingleTickerProviderStateMixin {
             ),
             child: Padding(
               padding: EdgeInsets.all(side * 0.1),
-              child: SvgPicture.asset(conflict ? 'assets/avocado_sad.svg' : 'assets/avocado.svg'),
+              child: SvgPicture.asset(conflict ? widget.fruit.sadAsset : widget.fruit.asset),
             ),
           ),
         ),

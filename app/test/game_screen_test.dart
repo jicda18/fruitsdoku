@@ -265,7 +265,9 @@ void main() {
     await tester.tap(cell(1));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('restart')));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('restart-confirm')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('cross-0')), findsNothing);
     expect(find.byKey(const ValueKey('cross-1')), findsNothing);
 
@@ -273,6 +275,28 @@ void main() {
     await openLevel(tester, easy1);
     expect(find.byKey(const ValueKey('cross-0')), findsNothing);
     expect(find.byKey(const ValueKey('cross-1')), findsNothing);
+  });
+
+  testWidgets('cancelar el reinicio conserva las marcas', (tester) async {
+    await start(tester);
+    await openLevel(tester, easy1);
+    await tester.tap(cell(0));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('restart')));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Reiniciar nivel?'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('restart-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('cross-0')), findsOneWidget);
+  });
+
+  testWidgets('reiniciar un tablero vacío no pide confirmación', (tester) async {
+    await start(tester);
+    await openLevel(tester, easy1);
+    await tester.tap(find.byKey(const ValueKey('restart')));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Reiniciar nivel?'), findsNothing);
   });
 
   testWidgets('reabrir un nivel completado empieza con el tablero vacío', (tester) async {

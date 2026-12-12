@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Banano triste (en conflicto). Arte propio de Fruitsdoku. -->
+  <path d="M72 10 L84 8 L86 20 C94 34 96 58 80 74 C62 93 30 94 10 76 C7 72 9 68 14 68 C30 70 48 66 60 54 C70 44 73 32 72 22 Z" fill="#9a6f00"/>
+  <path d="M76 22 L82 22 C90 36 90 57 76 70 C60 87 34 89 16 74 C34 76 54 70 66 58 C76 47 78 34 76 22 Z" fill="#ffd93b"/>
+  <path d="M72 10 L84 8 L85 17 L73 19 Z" fill="#6b4a24"/>
+  <path d="M10 76 C7 72 9 68 14 68 L18 75 Z" fill="#6b4a24"/>
+  <!-- Cejas caídas, ojos y boca triste -->
+  <path d="M45 64 L51 66" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <path d="M65 64 L59 66" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="49.5" cy="70" r="2.3" fill="#3a2412"/>
+  <circle cx="60.5" cy="70" r="2.3" fill="#3a2412"/>
+  <path d="M49 80 Q55 75 61 80" fill="none" stroke="#3a2412" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Lágrima -->
+  <path d="M46 73 Q44.5 76.5 46 78 Q47.5 76.5 46 73 Z" fill="#7cc6f2"/>
+</svg>

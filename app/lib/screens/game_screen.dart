@@ -13,6 +13,7 @@ import '../state/progress_controller.dart';
 import '../theme/motion.dart';
 import '../widgets/board_view.dart';
 import '../widgets/brand_app_bar.dart';
+import '../widgets/fruitsdoku_dialog.dart';
 import '../widgets/game_hud.dart';
 import '../widgets/victory_overlay.dart';
 
@@ -26,7 +27,6 @@ const difficultyLabels = {
 
 // Retardo entre la victoria y el diálogo, para dejar ver la celebración.
 const victoryDialogDelay = Duration(milliseconds: 1200);
-const _dialogDuration = Duration(milliseconds: 250);
 
 // Pantalla de juego de un nivel. Necesita un ProgressController en el árbol.
 class GameScreen extends StatefulWidget {
@@ -132,8 +132,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _restart() {
+  // Con marcas en el tablero se pide confirmación antes de borrarlas.
+  Future<void> _restart() async {
     _audio.play(Sfx.tap);
+    if (_game.cells.any((mark) => mark != CellMark.empty)) {
+      final confirmed = await _confirmRestart();
+      if (!confirmed || !mounted) return;
+    }
     _restarting = true;
     try {
       _game.restart();
@@ -142,26 +147,57 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
   }
 
+  Future<bool> _confirmRestart() async {
+    void close(BuildContext context, bool result) {
+      _audio.play(Sfx.tap);
+      Navigator.of(context).pop(result);
+    }
+
+    final result = await showFruitsdokuDialog<bool>(
+      context,
+      builder: (context) => AlertDialog(
+        title: const Text('¿Reiniciar nivel?', textAlign: TextAlign.center),
+        content: const Text('Se borrarán tus marcas y el tiempo.', textAlign: TextAlign.center),
+        actions: [
+          TextButton(
+            key: const ValueKey('restart-cancel'),
+            onPressed: () => close(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            key: const ValueKey('restart-confirm'),
+            onPressed: () => close(context, true),
+            child: const Text('Reiniciar'),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
   Future<void> _showVictoryDialog() async {
     final next = _progress.nextOf(widget.level);
     if (!mounted) return;
-    final choice = await showGeneralDialog<String>(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.black38,
-      transitionDuration: motionDuration(context, _dialogDuration),
-      // Entrada con escala.
-      transitionBuilder: (context, animation, _, child) => ScaleTransition(
-        scale: CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
-        child: FadeTransition(opacity: animation, child: child),
-      ),
-      pageBuilder: (context, _, _) => AlertDialog(
+    final choice = await showFruitsdokuDialog<String>(
+      context,
+      builder: (context) => AlertDialog(
         title: const Text('¡Nivel completado!', textAlign: TextAlign.center),
         // Tiempo final, esté el cronómetro oculto o no.
-        content: Text(
-          'Tiempo: ${formatElapsed(_game.elapsed)}',
-          key: const ValueKey('victory-time'),
-          textAlign: TextAlign.center,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Tiempo: ${formatElapsed(_game.elapsed)}',
+              key: const ValueKey('victory-time'),
+              textAlign: TextAlign.center,
+            ),
+            if (_game.newRecord)
+              Text(
+                '¡Nuevo récord!',
+                key: const ValueKey('victory-record'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+          ],
         ),
         actions: [
           TextButton(

@@ -31,6 +31,9 @@ class GameController extends ChangeNotifier {
   Duration _accumulated;
   DateTime? _runningSince;
 
+  // true si al ganar se ha mejorado un récord anterior.
+  bool _newRecord = false;
+
   // true si hay una partida que guardar: venía guardada o ya se tocó una celda.
   bool _hasGame;
 
@@ -52,6 +55,8 @@ class GameController extends ChangeNotifier {
   // true en cuanto el nivel se resuelve; a partir de ahí no se aceptan toques.
   bool get solved => _solved;
 
+  bool get newRecord => _newRecord;
+
   static List<CellMark> _emptyCells(Level level) =>
       List.filled(level.size * level.size, CellMark.empty);
 
@@ -66,7 +71,7 @@ class GameController extends ChangeNotifier {
       _accumulated = elapsed;
       _runningSince = null;
       _solved = true;
-      progress?.markCompleted(level);
+      _newRecord = progress?.markCompleted(level, elapsed: _accumulated) ?? false;
     } else {
       progress?.saveCells(level, _cells, elapsed);
     }

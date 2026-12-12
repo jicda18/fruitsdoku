@@ -130,7 +130,7 @@ void main() {
       );
       final cells = List.filled(easy1.size * easy1.size, CellMark.empty);
       controller.saveCells(easy1, cells, const Duration(seconds: 42));
-      controller.markCompleted(easy1);
+      controller.markCompleted(easy1, elapsed: Duration.zero);
       expect(controller.progress.levels[easy1.id]!.elapsedMs, 0);
       expect(controller.initialElapsedFor(easy1), Duration.zero);
     });
@@ -161,6 +161,51 @@ void main() {
         easy1.id: LevelProgress(fp: boardFingerprint(easy1.board), completed: true),
       }));
       expect((await store.load(levelsFile)).levels[easy1.id]!.completed, isTrue);
+    });
+  });
+
+  group('récords', () {
+    ProgressController controller() {
+      SharedPreferences.setMockInitialValues({});
+      return ProgressController(levelsFile: levelsFile, progress: Progress(), store: ProgressStore());
+    }
+
+    test('el primer tiempo no es récord y solo uno mejor lo sustituye', () {
+      final progress = controller();
+      expect(progress.markCompleted(easy1, elapsed: const Duration(seconds: 30)), isFalse);
+      final first = progress.progress.levels[easy1.id]!.completedAt;
+      expect(first, isNotNull);
+
+      expect(progress.markCompleted(easy1, elapsed: const Duration(seconds: 40)), isFalse);
+      expect(progress.progress.levels[easy1.id]!.bestMs, 30000);
+
+      expect(progress.markCompleted(easy1, elapsed: const Duration(seconds: 20)), isTrue);
+      expect(progress.progress.levels[easy1.id]!.bestMs, 20000);
+      expect(progress.progress.levels[easy1.id]!.completedAt, first);
+    });
+
+    test('récord y fecha se guardan y los valores inválidos se leen como nulos', () {
+      final fp = boardFingerprint(easy1.board);
+      final back = Progress.fromJsonString(
+        Progress({
+          easy1.id: LevelProgress(fp: fp, completed: true, bestMs: 1234, completedAt: 99),
+        }).toJsonString(),
+        levelsFile,
+      );
+      expect(back.levels[easy1.id]!.bestMs, 1234);
+      expect(back.levels[easy1.id]!.completedAt, 99);
+
+      final bad = Progress.fromJsonString(
+        jsonEncode({
+          'version': 1,
+          'levels': {
+            easy1.id: {'fp': fp, 'completed': true, 'bestMs': -1, 'completedAt': 'ayer'},
+          },
+        }),
+        levelsFile,
+      );
+      expect(bad.levels[easy1.id]!.bestMs, isNull);
+      expect(bad.levels[easy1.id]!.completedAt, isNull);
     });
   });
 

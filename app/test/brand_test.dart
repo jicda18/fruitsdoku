@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fruitsdoku/main.dart';
+import 'package:fruitsdoku/models/fruit.dart';
 import 'package:fruitsdoku/models/level.dart';
 import 'package:fruitsdoku/services/levels_repository.dart';
 import 'package:fruitsdoku/services/progress_store.dart';
@@ -64,6 +66,21 @@ void main() {
     final after = tester.getRect(find.byKey(const ValueKey('loading-avocado'))).top;
     expect(after, lessThan(before));
     // Desmontar para parar la animación en bucle.
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('la carga muestra la fruta guardada desde el primer fotograma', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(
+      FruitsdokuApp(
+        levelsRepository: _PendingLevelsRepository(),
+        progressStore: ProgressStore(),
+        audioEngine: FakeAudioEngine(),
+        initialFruit: Fruit.mango,
+      ),
+    );
+    final picture = tester.widget<SvgPicture>(find.byType(SvgPicture));
+    expect((picture.bytesLoader as SvgAssetLoader).assetName, Fruit.mango.asset);
     await tester.pumpWidget(const SizedBox());
   });
 

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fruitsdoku/logic/board_rules.dart';
+import 'package:fruitsdoku/models/fruit.dart';
 import 'package:fruitsdoku/services/audio_engine.dart';
 import 'package:fruitsdoku/tutorial/tutorial_pages.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,8 @@ final _title = find.byKey(const ValueKey('tutorial-title'));
 final _home = find.byKey(const ValueKey('home-title'));
 
 void main() {
+  final tutorialPages = tutorialPagesFor(Fruit.avocado);
+
   group('páginas', () {
     test('hay 5 páginas con un tablero de 5×5', () {
       expect(tutorialPages, hasLength(5));

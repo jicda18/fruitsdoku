@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 
 import '../logic/board_rules.dart';
 import '../logic/fingerprint.dart';
+import '../logic/progress_transfer.dart';
 import '../logic/unlock.dart' as unlock;
 import '../logic/unlock.dart' show LevelStatus;
 import '../models/level.dart';
@@ -74,10 +76,31 @@ class ProgressController extends ChangeNotifier {
     _persist(notify: notify);
   }
 
-  // Marca el nivel como completado y borra su partida en curso y su tiempo.
-  void markCompleted(Level level) {
-    progress.levels[level.id] = _entry(level)
-        .copyWith(completed: true, clearCells: true, elapsedMs: 0);
+  // Marca el nivel como completado, borra su partida en curso y su tiempo y
+  // guarda el récord y la fecha de la primera vez. Devuelve true si el tiempo
+  // mejora un récord que ya existía.
+  bool markCompleted(Level level, {required Duration elapsed}) {
+    final entry = _entry(level);
+    final previous = entry.bestMs;
+    final time = elapsed.inMilliseconds;
+    final isRecord = previous != null && time < previous;
+    progress.levels[level.id] = entry.copyWith(
+      completed: true,
+      clearCells: true,
+      elapsedMs: 0,
+      bestMs: previous == null || isRecord ? time : previous,
+      completedAt: entry.completedAt ?? clock.now().millisecondsSinceEpoch,
+    );
+    _persist();
+    return isRecord;
+  }
+
+  // Fusiona un progreso importado con el actual y lo guarda.
+  void importProgress(Progress imported) {
+    final merged = mergeProgress(progress, imported).progress;
+    progress.levels
+      ..clear()
+      ..addAll(merged.levels);
     _persist();
   }
 

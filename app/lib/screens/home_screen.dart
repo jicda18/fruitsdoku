@@ -1,19 +1,22 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/level.dart';
 import '../services/audio_engine.dart';
 import '../state/audio_controller.dart';
+import '../state/fruit_prefs_controller.dart';
 import '../state/progress_controller.dart';
 import '../theme/palette.dart';
 import '../widgets/audio_toggles.dart';
+import '../widgets/fruit_image.dart';
+import '../widgets/fruit_picker.dart';
 import '../widgets/theme_toggle.dart';
 import 'game_screen.dart';
 import 'level_list_screen.dart';
+import 'stats_screen.dart';
 import 'tutorial_screen.dart';
 
-// Pantalla de inicio: cabecera con el aguacate y las cuatro dificultades con
+// Pantalla de inicio: cabecera con la fruta elegida y las cuatro dificultades con
 // su progreso completados/total.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -22,8 +25,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressController>();
     return Scaffold(
-      // El nombre va en la cabecera; la barra lleva la ayuda y los botones de
-      // efectos, música y tema.
+      // El nombre va en la cabecera; la barra lleva la ayuda, las estadísticas, la
+      // fruta y los botones de efectos, música y tema.
       appBar: AppBar(
         actions: [
           IconButton(
@@ -37,6 +40,18 @@ class HomeScreen extends StatelessWidget {
               );
             },
           ),
+          IconButton(
+            key: const ValueKey('stats'),
+            tooltip: 'Estadísticas',
+            icon: const Icon(Icons.bar_chart),
+            onPressed: () {
+              context.read<AudioController>().play(Sfx.tap);
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const StatsScreen()),
+              );
+            },
+          ),
+          const FruitPickerButton(),
           const SfxToggle(),
           const MusicToggle(),
           const ThemeToggle(),
@@ -77,9 +92,11 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final fruit = context.watch<FruitPrefsController>().fruit;
+    final article = fruit.feminine ? 'Una' : 'Un';
     return Column(
       children: [
-        SvgPicture.asset('assets/avocado.svg', width: 96, height: 96),
+        const FruitImage(size: 96),
         const SizedBox(height: 8),
         Text(
           'Fruitsdoku',
@@ -87,7 +104,7 @@ class _Header extends StatelessWidget {
           style: textTheme.displaySmall,
         ),
         Text(
-          'Un aguacate por fila, columna y región',
+          '$article ${fruit.singular} por fila, columna y región',
           style: textTheme.bodyMedium,
           textAlign: TextAlign.center,
         ),

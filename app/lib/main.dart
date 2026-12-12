@@ -1,15 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'models/fruit.dart';
 import 'screens/home_screen.dart';
+import 'services/app_icon_service.dart';
 import 'services/audio_engine.dart';
 import 'services/audio_prefs_store.dart';
+import 'services/fruit_prefs_store.dart';
 import 'services/levels_repository.dart';
 import 'services/progress_store.dart';
 import 'services/size_prefs_store.dart';
 import 'services/theme_store.dart';
 import 'services/timer_prefs_store.dart';
 import 'state/audio_controller.dart';
+import 'state/fruit_prefs_controller.dart';
 import 'state/progress_controller.dart';
 import 'state/size_prefs_controller.dart';
 import 'state/theme_controller.dart';
@@ -18,10 +22,19 @@ import 'theme/app_theme.dart';
 import 'widgets/brand_app_bar.dart';
 import 'widgets/loading_view.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   registerFontLicenses();
   registerAudioCredits();
-  runApp(FruitsdokuApp(levelsRepository: LevelsRepository(), progressStore: ProgressStore()));
+  // Se lee antes de arrancar para que la carga ya muestre la fruta elegida.
+  final fruit = await FruitPrefsStore().load();
+  runApp(
+    FruitsdokuApp(
+      levelsRepository: LevelsRepository(),
+      progressStore: ProgressStore(),
+      initialFruit: fruit,
+    ),
+  );
 }
 
 final _lightTheme = buildLightTheme();
@@ -38,11 +51,16 @@ class FruitsdokuApp extends StatefulWidget {
     AudioPrefsStore? audioPrefsStore,
     TimerPrefsStore? timerPrefsStore,
     SizePrefsStore? sizePrefsStore,
+    FruitPrefsStore? fruitPrefsStore,
+    this.initialFruit = Fruit.avocado,
+    AppIconService? appIconService,
   }) : themeStore = themeStore ?? ThemeStore(),
        audioEngine = audioEngine ?? AudioplayersEngine(),
        audioPrefsStore = audioPrefsStore ?? AudioPrefsStore(),
        timerPrefsStore = timerPrefsStore ?? TimerPrefsStore(),
-       sizePrefsStore = sizePrefsStore ?? SizePrefsStore();
+       sizePrefsStore = sizePrefsStore ?? SizePrefsStore(),
+       fruitPrefsStore = fruitPrefsStore ?? FruitPrefsStore(),
+       appIconService = appIconService ?? AppIconService();
 
   final LevelsRepository levelsRepository;
   final ProgressStore progressStore;
@@ -51,6 +69,9 @@ class FruitsdokuApp extends StatefulWidget {
   final AudioPrefsStore audioPrefsStore;
   final TimerPrefsStore timerPrefsStore;
   final SizePrefsStore sizePrefsStore;
+  final FruitPrefsStore fruitPrefsStore;
+  final Fruit initialFruit;
+  final AppIconService appIconService;
 
   @override
   State<FruitsdokuApp> createState() => _FruitsdokuAppState();
@@ -61,6 +82,11 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
   late final AudioController _audio = AudioController(widget.audioEngine, widget.audioPrefsStore);
   late final TimerPrefsController _timerPrefs = TimerPrefsController(widget.timerPrefsStore);
   late final SizePrefsController _sizePrefs = SizePrefsController(widget.sizePrefsStore);
+  late final FruitPrefsController _fruitPrefs = FruitPrefsController(
+    widget.fruitPrefsStore,
+    initial: widget.initialFruit,
+    icons: widget.appIconService,
+  );
   late final Future<ProgressController> _loading = _load();
 
   Future<ProgressController> _load() async {
@@ -68,6 +94,7 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
     await _audio.load();
     await _timerPrefs.load();
     await _sizePrefs.load();
+    await _fruitPrefs.load();
     final levels = await widget.levelsRepository.load();
     return ProgressController.load(levels, widget.progressStore);
   }
@@ -78,6 +105,7 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
     _audio.dispose();
     _timerPrefs.dispose();
     _sizePrefs.dispose();
+    _fruitPrefs.dispose();
     super.dispose();
   }
 
@@ -93,6 +121,7 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
           ChangeNotifierProvider.value(value: _audio),
           ChangeNotifierProvider.value(value: _timerPrefs),
           ChangeNotifierProvider.value(value: _sizePrefs),
+          ChangeNotifierProvider.value(value: _fruitPrefs),
         ],
         child: _loader(),
       ),

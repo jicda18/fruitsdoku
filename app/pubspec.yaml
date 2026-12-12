@@ -41,6 +41,7 @@ dependencies:
   confetti: ^0.8.0
   audioplayers: ^6.8.1
   clock: ^1.1.3
+  web: ^1.1.2
 
 dev_dependencies:
   flutter_test:
@@ -73,6 +74,7 @@ flutter:
     - assets/levels/superHard.json
     - assets/avocado.svg
     - assets/avocado_sad.svg
+    - assets/fruits/
     - assets/fonts/OFL-Baloo2.txt
     - assets/fonts/OFL-Nunito.txt
     - assets/audio/

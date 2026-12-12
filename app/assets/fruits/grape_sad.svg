@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Uva triste (en conflicto). Arte propio de Fruitsdoku. -->
+  <path d="M50 22 L50 6" fill="none" stroke="#6b4a24" stroke-width="5" stroke-linecap="round"/>
+  <path d="M52 14 C60 4 76 4 84 14 C74 24 60 24 52 14 Z" fill="#3d6b1f"/>
+  <circle cx="27" cy="36" r="17" fill="#4b2275"/>
+  <circle cx="73" cy="36" r="17" fill="#4b2275"/>
+  <circle cx="50" cy="32" r="17" fill="#4b2275"/>
+  <circle cx="30" cy="61" r="17" fill="#4b2275"/>
+  <circle cx="70" cy="61" r="17" fill="#4b2275"/>
+  <circle cx="50" cy="80" r="17" fill="#4b2275"/>
+  <circle cx="27" cy="36" r="12" fill="#8a4fc7"/>
+  <circle cx="73" cy="36" r="12" fill="#8a4fc7"/>
+  <circle cx="50" cy="32" r="12" fill="#9a62d6"/>
+  <circle cx="30" cy="61" r="12" fill="#8a4fc7"/>
+  <circle cx="70" cy="61" r="12" fill="#8a4fc7"/>
+  <circle cx="50" cy="80" r="12" fill="#8a4fc7"/>
+  <circle cx="50" cy="56" r="22" fill="#4b2275"/>
+  <circle cx="50" cy="56" r="18" fill="#b487e3"/>
+  <!-- Cejas caídas, ojos y boca triste -->
+  <path d="M40 49 L46 51" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <path d="M60 49 L54 51" stroke="#3a2412" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="44.5" cy="55" r="2.3" fill="#3a2412"/>
+  <circle cx="55.5" cy="55" r="2.3" fill="#3a2412"/>
+  <path d="M44 65 Q50 60 56 65" fill="none" stroke="#3a2412" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Lágrima -->
+  <path d="M41 58 Q39.5 61.5 41 63 Q42.5 61.5 41 58 Z" fill="#7cc6f2"/>
+</svg>
