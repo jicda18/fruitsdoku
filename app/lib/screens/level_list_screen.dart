@@ -7,6 +7,7 @@ import '../models/level.dart';
 import '../services/audio_engine.dart';
 import '../state/audio_controller.dart';
 import '../state/progress_controller.dart';
+import '../state/size_prefs_controller.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
 import '../widgets/brand_app_bar.dart';
@@ -18,7 +19,8 @@ const _tileStagger = Duration(milliseconds: 20);
 // número de niveles.
 const _animatedTiles = 30;
 
-// Cuadrícula con los niveles de una dificultad y su estado.
+// Niveles de una dificultad: selector de tamaño de tablero y cuadrícula con los
+// niveles de ese tamaño y su estado.
 class LevelListScreen extends StatefulWidget {
   const LevelListScreen({super.key, required this.difficulty});
 
@@ -36,11 +38,21 @@ class _LevelListScreenState extends State<LevelListScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_entry.duration != null) return;
+    if (_entry.duration == null) _startEntry(_currentSize());
+  }
+
+  // Tamaño que se está mostrando.
+  int _currentSize() => context.read<SizePrefsController>().sizeFor(
+    widget.difficulty,
+    context.read<ProgressController>().levelsFile.sizesOf(widget.difficulty),
+  );
+
+  // Lanza la entrada de las fichas de un tamaño.
+  void _startEntry(int size) {
     final total = context
         .read<ProgressController>()
         .levelsFile
-        .levels[widget.difficulty]!
+        .levelsOf(widget.difficulty, size)
         .length;
     final count = total < _animatedTiles ? total : _animatedTiles;
     _entry.duration =
@@ -48,8 +60,16 @@ class _LevelListScreenState extends State<LevelListScreen>
     if (reduceMotion(context)) {
       _entry.value = 1;
     } else {
-      _entry.forward();
+      _entry.forward(from: 0);
     }
+  }
+
+  // Elige otro tamaño, que queda como el de partida de esta dificultad.
+  void _selectSize(int size) {
+    if (size == _currentSize()) return;
+    context.read<AudioController>().play(Sfx.tap);
+    _startEntry(size);
+    context.read<SizePrefsController>().select(widget.difficulty, size);
   }
 
   @override
@@ -72,35 +92,115 @@ class _LevelListScreenState extends State<LevelListScreen>
   @override
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressController>();
-    final levels = progress.levelsFile.levels[widget.difficulty]!;
+    final sizes = progress.levelsFile.sizesOf(widget.difficulty);
+    final size = context.watch<SizePrefsController>().sizeFor(
+      widget.difficulty,
+      sizes,
+    );
     return Scaffold(
       appBar: BrandAppBar(subtitle: difficultyLabels[widget.difficulty]!),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
-          child: GridView.builder(
-            // Con un padding propio la cuadrícula no suma sola el del sistema:
-            // sin esto, la barra de navegación de Android tapa la última fila.
-            padding:
-                const EdgeInsets.all(16) + MediaQuery.paddingOf(context),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 5,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-            ),
-            itemCount: levels.length,
-            itemBuilder: (context, i) {
-              final level = levels[i];
-              final tile = _LevelTile(
-                level: level,
-                status: progress.statusOf(level),
-              );
-              // Más allá de las primeras fichas no hay animación de entrada.
-              if (i >= _animatedTiles) return tile;
-              return _Entry(animation: _tileAnimation(i), child: tile);
-            },
+          child: Column(
+            children: [
+              _SizeSelector(
+                sizes: sizes,
+                selected: size,
+                color: difficultyColors[widget.difficulty]!,
+                onSelected: _selectSize,
+              ),
+              Expanded(child: _grid(context, progress, size)),
+            ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _grid(BuildContext context, ProgressController progress, int size) {
+    final levels = progress.levelsFile.levelsOf(widget.difficulty, size);
+    return GridView.builder(
+      // Al cambiar de tamaño la cuadrícula vuelve arriba.
+      key: ValueKey('grid-$size'),
+      // Con un padding propio la cuadrícula no suma sola el del sistema:
+      // sin esto, la barra de navegación de Android tapa la última fila.
+      padding: const EdgeInsets.all(16) + MediaQuery.paddingOf(context),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 5,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+      ),
+      itemCount: levels.length,
+      itemBuilder: (context, i) {
+        final level = levels[i];
+        final tile = _LevelTile(level: level, status: progress.statusOf(level));
+        // Más allá de las primeras fichas no hay animación de entrada.
+        if (i >= _animatedTiles) return tile;
+        return _Entry(animation: _tileAnimation(i), child: tile);
+      },
+    );
+  }
+}
+
+// Tono claro de una dificultad (en oscuro se mezcla con el fondo oscuro).
+Color _softColor(Color color, ColorScheme scheme) =>
+    Color.lerp(color, scheme.surface, 0.72)!;
+
+// Fila con los tamaños de tablero disponibles; salta de línea si no caben.
+class _SizeSelector extends StatelessWidget {
+  const _SizeSelector({
+    required this.sizes,
+    required this.selected,
+    required this.color,
+    required this.onSelected,
+  });
+
+  final List<int> sizes;
+  final int selected;
+  final Color color; // color de la dificultad
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = MediaQuery.paddingOf(context);
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    // Los mismos tonos que las fichas: claro sin elegir y pleno el elegido.
+    final soft = _softColor(color, scheme);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16 + padding.left,
+        12,
+        16 + padding.right,
+        0,
+      ),
+      child: Column(
+        children: [
+          Text('Tamaño del tablero', style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final size in sizes)
+                ChoiceChip(
+                  key: ValueKey('size-$size'),
+                  label: Text('$size×$size'),
+                  showCheckmark: false,
+                  selected: size == selected,
+                  backgroundColor: soft,
+                  selectedColor: color,
+                  side: BorderSide.none,
+                  labelStyle: textTheme.labelLarge!.copyWith(
+                    color: size == selected ? Colors.white : scheme.onSurface,
+                  ),
+                  onSelected: (_) => onSelected(size),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -138,8 +238,7 @@ class _LevelTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final color = difficultyColors[level.difficulty]!;
-    // Tono claro de la dificultad (en oscuro se mezcla con el fondo oscuro).
-    final soft = Color.lerp(color, scheme.surface, 0.72)!;
+    final soft = _softColor(color, scheme);
     final (background, foreground, border) = switch (status) {
       LevelStatus.available => (soft, scheme.onSurface, null),
       LevelStatus.inProgress => (soft, scheme.onSurface, color),

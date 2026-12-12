@@ -51,7 +51,7 @@ void main() {
       for (var i = 0; i < list.length; i++) {
         final level = list[i];
         expect(level.id, boardFingerprint(level.board));
-        expect(level.index, i);
+        expect(file.levelsOf(difficulty, level.size)[level.index], same(level));
         expect(level.difficulty, difficulty);
         expect(level.size, inInclusiveRange(6, 12));
         expect(level.board, hasLength(level.size * level.size));

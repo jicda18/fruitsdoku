@@ -69,7 +69,7 @@ void main() {
     position.jumpTo(position.maxScrollExtent);
     await tester.pumpAndSettle();
 
-    final last = levels.levels[Difficulty.easy]!.last;
+    final last = levels.levelsOf(Difficulty.easy, 6).last;
     final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
     expect(
       tester.getRect(find.byKey(ValueKey('level-${last.id}'))).bottom,

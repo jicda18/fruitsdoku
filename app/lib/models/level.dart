@@ -26,7 +26,8 @@ class Level {
 
   final String id; // huella del tablero, 8 dígitos hexadecimales
   final Difficulty difficulty;
-  final int index; // posición dentro de su dificultad (orden por puntuación)
+  // Posición entre los niveles de su dificultad y tamaño (orden por puntuación).
+  final int index;
   final int size; // 6..12
   final List<int> board; // plano, fila mayor, ids de región 0..size-1
   final List<int> solution; // columna por fila (no se usa para validar)
@@ -47,6 +48,25 @@ class LevelsFile {
 
   final Map<Difficulty, List<Level>> levels;
   final Map<String, Level> _byId;
+
+  // Niveles agrupados por dificultad y tamaño, en el orden del archivo.
+  late final Map<(Difficulty, int), List<Level>> _bySize = () {
+    final groups = <(Difficulty, int), List<Level>>{};
+    for (final list in levels.values) {
+      for (final level in list) {
+        (groups[(level.difficulty, level.size)] ??= []).add(level);
+      }
+    }
+    return groups;
+  }();
+
+  // Niveles de una dificultad y un tamaño; vacía si no hay ninguno.
+  List<Level> levelsOf(Difficulty difficulty, int size) =>
+      _bySize[(difficulty, size)] ?? const [];
+
+  // Tamaños con algún nivel en una dificultad, de menor a mayor.
+  List<int> sizesOf(Difficulty difficulty) =>
+      {for (final level in levels[difficulty]!) level.size}.toList()..sort();
 
   // Busca un nivel por id; devuelve null si no existe.
   Level? byId(String id) => _byId[id];
@@ -86,20 +106,26 @@ class LevelsFile {
     if (rawList is! List) {
       throw LevelsFormatException('${difficulty.name}: falta "levels"');
     }
-    return [
-      for (var i = 0; i < rawList.length; i++)
-        _parseLevel(rawList[i], difficulty, i, ids),
-    ];
+    // Cuántos niveles van de cada tamaño, para numerarlos por separado.
+    final counts = <int, int>{};
+    final parsed = <Level>[];
+    for (var i = 0; i < rawList.length; i++) {
+      parsed.add(_parseLevel(rawList[i], difficulty, i, counts, ids));
+    }
+    return parsed;
   }
 
   static Level _parseLevel(
     Object? raw,
     Difficulty difficulty,
-    int index,
+    int position,
+    Map<int, int> counts,
     Set<String> ids,
   ) {
     if (raw is! Map<String, dynamic>) {
-      throw LevelsFormatException('${difficulty.name}[$index] no es un objeto');
+      throw LevelsFormatException(
+        '${difficulty.name}[$position] no es un objeto',
+      );
     }
     final id = raw['id'];
     final size = raw['size'];
@@ -115,7 +141,7 @@ class LevelsFile {
         board.length != size * size ||
         solution.length != size ||
         (score != null && score is! int)) {
-      throw LevelsFormatException('${difficulty.name}[$index] mal formado');
+      throw LevelsFormatException('${difficulty.name}[$position] mal formado');
     }
     if (!ids.add(id)) {
       throw LevelsFormatException('id repetido: $id');
@@ -123,7 +149,7 @@ class LevelsFile {
     return Level(
       id: id,
       difficulty: difficulty,
-      index: index,
+      index: counts.update(size, (n) => n + 1, ifAbsent: () => 0),
       size: size,
       board: board,
       solution: solution,
