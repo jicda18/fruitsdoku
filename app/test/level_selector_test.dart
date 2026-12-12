@@ -60,6 +60,6 @@ void main() {
     await tester.tap(last);
     await tester.pumpAndSettle();
     expect(find.byType(GameScreen), findsOneWidget);
-    expect(find.text('Fácil · Nivel $total'), findsOneWidget);
+    expect(find.text('Nivel $total'), findsOneWidget);
   });
 }

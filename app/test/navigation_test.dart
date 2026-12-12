@@ -80,7 +80,7 @@ void main() {
       findsOneWidget,
     );
     await tapLevel(tester, easy2.id);
-    expect(find.text('Fácil · Nivel 2'), findsOneWidget);
+    expect(find.text('Nivel 2'), findsOneWidget);
     await goBack(tester);
     await goBack(tester);
 

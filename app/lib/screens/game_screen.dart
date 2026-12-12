@@ -201,8 +201,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       child: Consumer<GameController>(
         builder: (context, game, _) => Scaffold(
           appBar: BrandAppBar(
-            subtitle:
-                '${difficultyLabels[level.difficulty]} · Nivel ${level.index + 1}',
+            subtitle: difficultyLabels[level.difficulty]!,
             actions: [
               IconButton(
                 key: const ValueKey('restart'),
@@ -217,6 +216,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               padding: const EdgeInsets.all(12),
               child: Column(
                 children: [
+                  // Título del nivel, encima de la barra y del tablero.
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      'Nivel ${level.index + 1}',
+                      key: const ValueKey('level-title'),
+                      style: Theme.of(context).textTheme.headlineSmall,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                   const GameHud(),
                   Expanded(
                     child: Center(
