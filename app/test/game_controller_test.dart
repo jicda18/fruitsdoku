@@ -142,6 +142,74 @@ void main() {
     });
   });
 
+  test('paint pone X solo en las celdas vacías', () {
+    final game = GameController(level);
+    game.tap(1); // X
+    game.tap(2);
+    game.tap(2); // aguacate
+    var notifications = 0;
+    game.addListener(() => notifications++);
+    for (final index in [0, 1, 2]) {
+      game.paint(index, erase: false);
+    }
+    expect(game.cells.take(3), [CellMark.cross, CellMark.cross, CellMark.avocado]);
+    expect(notifications, 1);
+  });
+
+  test('paint con erase borra solo las X', () {
+    final game = GameController(level);
+    game.tap(1); // X
+    game.tap(2);
+    game.tap(2); // aguacate
+    var notifications = 0;
+    game.addListener(() => notifications++);
+    for (final index in [0, 1, 2]) {
+      game.paint(index, erase: true);
+    }
+    expect(game.cells.take(3), [CellMark.empty, CellMark.empty, CellMark.avocado]);
+    expect(notifications, 1);
+  });
+
+  test('paint no hace nada si el nivel está resuelto', () {
+    final game = GameController(level);
+    for (var row = 0; row < level.size; row++) {
+      final index = row * level.size + level.solution[row];
+      game.tap(index);
+      game.tap(index);
+    }
+    final before = game.cells;
+    final empty = before.indexOf(CellMark.empty);
+    game.paint(empty, erase: false);
+    expect(game.cells, before);
+  });
+
+  test('endStroke guarda celdas y tiempo solo si el gesto cambió algo', () {
+    withFakeClock((advance) {
+      final progress = newProgress();
+      final game = GameController(level, progress: progress)..resumeClock();
+      game.paint(0, erase: true); // vacía: no cambia nada
+      game.endStroke();
+      expect(progress.progress.levels.containsKey(level.id), isFalse);
+
+      advance(const Duration(seconds: 6));
+      game.paint(0, erase: false);
+      expect(progress.progress.levels.containsKey(level.id), isFalse);
+      game.endStroke();
+      expect(progress.progress.levels[level.id]!.elapsedMs, 6000);
+      expect(progress.initialCellsFor(level)![0], CellMark.cross);
+    });
+  });
+
+  test('pauseClock a mitad de un gesto guarda lo pintado', () {
+    withFakeClock((advance) {
+      final progress = newProgress();
+      final game = GameController(level, progress: progress)..resumeClock();
+      game.paint(0, erase: false);
+      game.pauseClock();
+      expect(progress.initialCellsFor(level)![0], CellMark.cross);
+    });
+  });
+
   test('ganar congela el tiempo y no se puede reanudar', () {
     withFakeClock((advance) {
       final progress = newProgress();

@@ -34,6 +34,9 @@ class GameController extends ChangeNotifier {
   // true si hay una partida que guardar: venía guardada o ya se tocó una celda.
   bool _hasGame;
 
+  // true si el gesto en curso ha pintado algo que aún no se ha guardado.
+  bool _strokeDirty = false;
+
   List<CellMark> get cells => List.unmodifiable(_cells);
   Set<int> get conflicts => _conflicts;
 
@@ -68,6 +71,28 @@ class GameController extends ChangeNotifier {
       progress?.saveCells(level, _cells, elapsed);
     }
     notifyListeners();
+  }
+
+  // Pinta una celda durante un arrastre: pone X en una vacía (erase: false) o
+  // quita una X (erase: true). Cualquier otra marca se queda igual y no avisa a
+  // los oyentes. No guarda: lo hace endStroke al terminar el gesto. Tampoco
+  // puede resolver el nivel, porque no toca aguacates.
+  void paint(int index, {required bool erase}) {
+    if (_solved) return;
+    final from = erase ? CellMark.cross : CellMark.empty;
+    if (_cells[index] != from) return;
+    _cells[index] = erase ? CellMark.empty : CellMark.cross;
+    _hasGame = true;
+    _strokeDirty = true;
+    _recompute();
+    notifyListeners();
+  }
+
+  // Fin del arrastre: guarda celdas y tiempo si el gesto cambió algo.
+  void endStroke() {
+    if (!_strokeDirty) return;
+    _strokeDirty = false;
+    if (!_solved) progress?.saveCells(level, _cells, elapsed);
   }
 
   // Vacía el tablero y pone el tiempo a cero, dejándolo corriendo si corría.
