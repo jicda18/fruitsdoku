@@ -19,6 +19,14 @@ const _tileStagger = Duration(milliseconds: 20);
 // número de niveles.
 const _animatedTiles = 30;
 
+// Medidas de la cuadrícula, que también sirven para calcular el desplazamiento.
+const _columns = 5;
+const _gridSpacing = 10.0;
+const _gridPadding = 16.0;
+// Hueco bajo la última fila para que el botón flotante no la tape.
+const _buttonSpace = 56.0;
+const _scrollDuration = Duration(milliseconds: 400);
+
 // Niveles de una dificultad: selector de tamaño de tablero y cuadrícula con los
 // niveles de ese tamaño y su estado.
 class LevelListScreen extends StatefulWidget {
@@ -34,6 +42,7 @@ class _LevelListScreenState extends State<LevelListScreen>
     with SingleTickerProviderStateMixin {
   // Una sola animación para la entrada escalonada de todas las fichas.
   late final AnimationController _entry = AnimationController(vsync: this);
+  final ScrollController _scroll = ScrollController();
 
   @override
   void didChangeDependencies() {
@@ -75,6 +84,7 @@ class _LevelListScreenState extends State<LevelListScreen>
   @override
   void dispose() {
     _entry.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -123,26 +133,88 @@ class _LevelListScreenState extends State<LevelListScreen>
     );
   }
 
+  // Desplaza la cuadrícula hasta dejar arriba la fila de la ficha `index`, o
+  // hasta el final si no queda tanto por debajo.
+  void _scrollTo(int index, double rowExtent) {
+    context.read<AudioController>().play(Sfx.tap);
+    final offset = (index ~/ _columns * rowExtent).clamp(
+      0.0,
+      _scroll.position.maxScrollExtent,
+    );
+    if (reduceMotion(context)) {
+      _scroll.jumpTo(offset);
+    } else {
+      _scroll.animateTo(
+        offset,
+        duration: _scrollDuration,
+        curve: Curves.easeInOutCubic,
+      );
+    }
+  }
+
   Widget _grid(BuildContext context, ProgressController progress, int size) {
     final levels = progress.levelsFile.levelsOf(widget.difficulty, size);
-    return GridView.builder(
-      // Al cambiar de tamaño la cuadrícula vuelve arriba.
-      key: ValueKey('grid-$size'),
-      // Con un padding propio la cuadrícula no suma sola el del sistema:
-      // sin esto, la barra de navegación de Android tapa la última fila.
-      padding: const EdgeInsets.all(16) + MediaQuery.paddingOf(context),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 5,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-      ),
-      itemCount: levels.length,
-      itemBuilder: (context, i) {
-        final level = levels[i];
-        final tile = _LevelTile(level: level, status: progress.statusOf(level));
-        // Más allá de las primeras fichas no hay animación de entrada.
-        if (i >= _animatedTiles) return tile;
-        return _Entry(animation: _tileAnimation(i), child: tile);
+    // Primer nivel sin completar (el de menor número); -1 si no queda ninguno.
+    final pending = levels.indexWhere(
+      (level) => progress.statusOf(level) != LevelStatus.completed,
+    );
+    // Con un padding propio la cuadrícula no suma sola el del sistema:
+    // sin esto, la barra de navegación de Android tapa la última fila.
+    final system = MediaQuery.paddingOf(context);
+    final padding = const EdgeInsets.all(_gridPadding) + system;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tile =
+            (constraints.maxWidth -
+                padding.horizontal -
+                _gridSpacing * (_columns - 1)) /
+            _columns;
+        final rowExtent = tile + _gridSpacing;
+        final rows = (levels.length / _columns).ceil();
+        final height = rows * rowExtent - _gridSpacing + padding.vertical;
+        // El botón solo sale si la cuadrícula se puede desplazar.
+        final showButton = pending >= 0 && height > constraints.maxHeight;
+        return Stack(
+          children: [
+            GridView.builder(
+              // Al cambiar de tamaño la cuadrícula vuelve arriba.
+              key: ValueKey('grid-$size'),
+              controller: _scroll,
+              padding: showButton
+                  ? padding + const EdgeInsets.only(bottom: _buttonSpace)
+                  : padding,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: _columns,
+                mainAxisSpacing: _gridSpacing,
+                crossAxisSpacing: _gridSpacing,
+              ),
+              itemCount: levels.length,
+              itemBuilder: (context, i) {
+                final level = levels[i];
+                final tile = _LevelTile(
+                  level: level,
+                  status: progress.statusOf(level),
+                );
+                // Más allá de las primeras fichas no hay animación de entrada.
+                if (i >= _animatedTiles) return tile;
+                return _Entry(animation: _tileAnimation(i), child: tile);
+              },
+            ),
+            if (showButton)
+              Positioned(
+                right: _gridPadding + system.right,
+                bottom: _gridPadding + system.bottom,
+                child: FloatingActionButton.small(
+                  key: const ValueKey('go-to-pending'),
+                  tooltip: 'Ir al primer nivel sin completar',
+                  backgroundColor: difficultyColors[widget.difficulty],
+                  foregroundColor: Colors.white,
+                  onPressed: () => _scrollTo(pending, rowExtent),
+                  child: const Icon(Icons.my_location_rounded),
+                ),
+              ),
+          ],
+        );
       },
     );
   }

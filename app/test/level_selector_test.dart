@@ -4,6 +4,7 @@ import 'package:fruitsdoku/models/level.dart';
 import 'package:fruitsdoku/screens/game_screen.dart';
 import 'package:fruitsdoku/services/progress_store.dart';
 import 'package:fruitsdoku/services/size_prefs_store.dart';
+import 'package:fruitsdoku/state/progress_controller.dart';
 import 'package:fruitsdoku/state/size_prefs_controller.dart';
 import 'package:provider/provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -116,5 +117,66 @@ void main() {
       await prefs.load();
       expect(prefs.sizeFor(Difficulty.easy, [6, 7, 8]), 6, reason: saved);
     }
+  });
+
+  testWidgets('el botón flotante lleva al primer nivel sin completar; solo sale con scroll', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final file = LevelsFile(
+      levels: {
+        Difficulty.easy: _levels(Difficulty.easy, 250),
+        Difficulty.medium: _levels(Difficulty.medium, 3),
+        Difficulty.hard: _levels(Difficulty.hard, 3),
+        Difficulty.superHard: _levels(Difficulty.superHard, 3),
+      },
+    );
+    await tester.pumpWidget(
+      FruitsdokuApp(
+        levelsRepository: PreloadedLevelsRepository(file),
+        progressStore: ProgressStore(),
+        audioEngine: FakeAudioEngine(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final button = find.byKey(const ValueKey('go-to-pending'));
+
+    // Con tres niveles no hay nada que desplazar.
+    await tester.ensureVisible(find.byKey(const ValueKey('difficulty-medium')));
+    await tester.tap(find.byKey(const ValueKey('difficulty-medium')));
+    await tester.pumpAndSettle();
+    expect(button, findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const ValueKey('difficulty-easy')));
+    await tester.tap(find.byKey(const ValueKey('difficulty-easy')));
+    await tester.pumpAndSettle();
+    // Se completan los 100 primeros.
+    final progress = tester.element(find.byType(GridView)).read<ProgressController>();
+    for (final level in file.levels[Difficulty.easy]!.take(100)) {
+      progress.markCompleted(level);
+    }
+    await tester.pumpAndSettle();
+    final target = find.byKey(const ValueKey('level-easy-100'));
+    expect(target, findsNothing);
+
+    // Desde arriba baja hasta él, y desde el final vuelve a subir.
+    final position = tester.state<ScrollableState>(find.byType(Scrollable).last).position;
+    for (final from in [0.0, position.maxScrollExtent]) {
+      position.jumpTo(from);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      final grid = tester.getRect(find.byType(GridView));
+      expect(tester.getRect(target).top, closeTo(grid.top + 16, 0.5));
+    }
+
+    // Sin niveles pendientes el botón desaparece.
+    for (final level in file.levels[Difficulty.easy]!) {
+      progress.markCompleted(level);
+    }
+    await tester.pumpAndSettle();
+    expect(button, findsNothing);
   });
 }
