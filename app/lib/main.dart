@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'models/fruit.dart';
 import 'screens/home_screen.dart';
+import 'services/app_icon_service.dart';
 import 'services/audio_engine.dart';
 import 'services/audio_prefs_store.dart';
 import 'services/fruit_prefs_store.dart';
@@ -52,12 +53,14 @@ class FruitsdokuApp extends StatefulWidget {
     SizePrefsStore? sizePrefsStore,
     FruitPrefsStore? fruitPrefsStore,
     this.initialFruit = Fruit.avocado,
+    AppIconService? appIconService,
   }) : themeStore = themeStore ?? ThemeStore(),
        audioEngine = audioEngine ?? AudioplayersEngine(),
        audioPrefsStore = audioPrefsStore ?? AudioPrefsStore(),
        timerPrefsStore = timerPrefsStore ?? TimerPrefsStore(),
        sizePrefsStore = sizePrefsStore ?? SizePrefsStore(),
-       fruitPrefsStore = fruitPrefsStore ?? FruitPrefsStore();
+       fruitPrefsStore = fruitPrefsStore ?? FruitPrefsStore(),
+       appIconService = appIconService ?? AppIconService();
 
   final LevelsRepository levelsRepository;
   final ProgressStore progressStore;
@@ -68,6 +71,7 @@ class FruitsdokuApp extends StatefulWidget {
   final SizePrefsStore sizePrefsStore;
   final FruitPrefsStore fruitPrefsStore;
   final Fruit initialFruit;
+  final AppIconService appIconService;
 
   @override
   State<FruitsdokuApp> createState() => _FruitsdokuAppState();
@@ -81,6 +85,7 @@ class _FruitsdokuAppState extends State<FruitsdokuApp> {
   late final FruitPrefsController _fruitPrefs = FruitPrefsController(
     widget.fruitPrefsStore,
     initial: widget.initialFruit,
+    icons: widget.appIconService,
   );
   late final Future<ProgressController> _loading = _load();
 
