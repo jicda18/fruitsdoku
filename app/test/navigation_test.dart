@@ -50,6 +50,33 @@ void main() {
     }
   });
 
+  testWidgets('la última fila de niveles queda por encima de la barra del sistema', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final levels = await pumpApp(tester);
+    // Barra de navegación de Android de 48 píxeles lógicos.
+    const barHeight = 48.0;
+    tester.view.padding = FakeViewPadding(
+      bottom: barHeight * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetPadding);
+
+    await openDifficulty(tester, Difficulty.easy);
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).last)
+        .position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+
+    final last = levels.levels[Difficulty.easy]!.last;
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(
+      tester.getRect(find.byKey(ValueKey('level-${last.id}'))).bottom,
+      lessThanOrEqualTo(screen.height - barHeight),
+    );
+  });
+
   testWidgets('tras completar el primer nivel de fácil, el inicio cuenta uno más', (
     tester,
   ) async {

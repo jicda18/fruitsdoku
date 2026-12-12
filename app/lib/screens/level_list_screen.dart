@@ -79,7 +79,10 @@ class _LevelListScreenState extends State<LevelListScreen>
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: GridView.builder(
-            padding: const EdgeInsets.all(16),
+            // Con un padding propio la cuadrícula no suma sola el del sistema:
+            // sin esto, la barra de navegación de Android tapa la última fila.
+            padding:
+                const EdgeInsets.all(16) + MediaQuery.paddingOf(context),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 5,
               mainAxisSpacing: 10,
