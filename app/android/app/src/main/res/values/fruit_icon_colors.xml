@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_fruit_strawberry_background">#FFD9D2</color>
+    <color name="ic_fruit_lemon_background">#7FBF5A</color>
+    <color name="ic_fruit_cherry_background">#FFD6E0</color>
+    <color name="ic_fruit_grape_background">#E6D4F7</color>
+    <color name="ic_fruit_orange_background">#FFF0C9</color>
+    <color name="ic_fruit_mango_background">#BFE3A0</color>
+    <color name="ic_fruit_pineapple_background">#8FD3E8</color>
+    <color name="ic_fruit_watermelon_background">#FFF0C9</color>
+    <color name="ic_fruit_banana_background">#7FC6D9</color>
+    <color name="ic_fruit_dragonfruit_background">#FFE3EF</color>
+    <color name="ic_fruit_coconut_background">#8FDCE0</color>
+    <color name="ic_fruit_apple_background">#FFF0C9</color>
+    <color name="ic_fruit_kiwi_background">#FFE9B8</color>
+    <color name="ic_fruit_peach_background">#CDEBB0</color>
+    <color name="ic_fruit_pear_background">#FFD9B0</color>
+</resources>

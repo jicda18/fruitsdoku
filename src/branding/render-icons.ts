@@ -2,6 +2,7 @@
 // app/assets/branding/ a PNG para flutter_launcher_icons y flutter_native_splash.
 import { readFileSync, writeFileSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
+import { renderFruitIcons } from "./render-fruit-icons.js";
 
 const BRANDING = new URL("../../app/assets/branding/", import.meta.url);
 
@@ -29,4 +30,5 @@ for (const { name, size } of TARGETS) {
     failed = true;
   }
 }
+renderFruitIcons();
 if (failed) process.exit(1);
