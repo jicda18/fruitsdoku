@@ -183,10 +183,21 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       builder: (context) => AlertDialog(
         title: const Text('¡Nivel completado!', textAlign: TextAlign.center),
         // Tiempo final, esté el cronómetro oculto o no.
-        content: Text(
-          'Tiempo: ${formatElapsed(_game.elapsed)}',
-          key: const ValueKey('victory-time'),
-          textAlign: TextAlign.center,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Tiempo: ${formatElapsed(_game.elapsed)}',
+              key: const ValueKey('victory-time'),
+              textAlign: TextAlign.center,
+            ),
+            if (_game.newRecord)
+              Text(
+                '¡Nuevo récord!',
+                key: const ValueKey('victory-record'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+          ],
         ),
         actions: [
           TextButton(
