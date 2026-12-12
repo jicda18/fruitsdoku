@@ -62,7 +62,9 @@ void main() {
     await _tapCell(tester, 0);
     audio.clear();
     await tester.tap(find.byKey(const ValueKey('restart')));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('restart-confirm')));
+    await tester.pumpAndSettle();
     expect(audio.sfx, isNot(contains(Sfx.clear)));
   });
 
