@@ -11,6 +11,7 @@ import '../widgets/audio_toggles.dart';
 import '../widgets/theme_toggle.dart';
 import 'game_screen.dart';
 import 'level_list_screen.dart';
+import 'stats_screen.dart';
 import 'tutorial_screen.dart';
 
 // Pantalla de inicio: cabecera con el aguacate y las cuatro dificultades con
@@ -22,8 +23,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressController>();
     return Scaffold(
-      // El nombre va en la cabecera; la barra lleva la ayuda y los botones de
-      // efectos, música y tema.
+      // El nombre va en la cabecera; la barra lleva la ayuda, las estadísticas y
+      // los botones de efectos, música y tema.
       appBar: AppBar(
         actions: [
           IconButton(
@@ -34,6 +35,17 @@ class HomeScreen extends StatelessWidget {
               context.read<AudioController>().play(Sfx.tap);
               Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const TutorialScreen()),
+              );
+            },
+          ),
+          IconButton(
+            key: const ValueKey('stats'),
+            tooltip: 'Estadísticas',
+            icon: const Icon(Icons.bar_chart),
+            onPressed: () {
+              context.read<AudioController>().play(Sfx.tap);
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const StatsScreen()),
               );
             },
           ),
