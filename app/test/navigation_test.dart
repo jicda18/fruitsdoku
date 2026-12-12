@@ -50,6 +50,33 @@ void main() {
     }
   });
 
+  testWidgets('la última fila de niveles queda por encima de la barra del sistema', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final levels = await pumpApp(tester);
+    // Barra de navegación de Android de 48 píxeles lógicos.
+    const barHeight = 48.0;
+    tester.view.padding = FakeViewPadding(
+      bottom: barHeight * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetPadding);
+
+    await openDifficulty(tester, Difficulty.easy);
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).last)
+        .position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+
+    final last = levels.levelsOf(Difficulty.easy, 6).last;
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(
+      tester.getRect(find.byKey(ValueKey('level-${last.id}'))).bottom,
+      lessThanOrEqualTo(screen.height - barHeight),
+    );
+  });
+
   testWidgets('tras completar el primer nivel de fácil, el inicio cuenta uno más', (
     tester,
   ) async {
@@ -72,6 +99,16 @@ void main() {
 
     // De vuelta en la lista: el primero completado y el segundo se puede abrir.
     expect(find.byType(LevelListScreen), findsOneWidget);
+    // El contador es el del tamaño elegido y cambia con él.
+    String sizeCount() =>
+        tester.widget<Text>(find.byKey(const ValueKey('size-count'))).data!;
+    int totalOf(int size) => levels.levelsOf(Difficulty.easy, size).length;
+    expect(sizeCount(), 'Completados: 1/${totalOf(6)}');
+    await tester.tap(find.byKey(const ValueKey('size-7')));
+    await tester.pumpAndSettle();
+    expect(sizeCount(), 'Completados: 0/${totalOf(7)}');
+    await tester.tap(find.byKey(const ValueKey('size-6')));
+    await tester.pumpAndSettle();
     expect(
       find.descendant(
         of: find.byKey(ValueKey('level-${easy1.id}')),
@@ -80,7 +117,7 @@ void main() {
       findsOneWidget,
     );
     await tapLevel(tester, easy2.id);
-    expect(find.text('Fácil · Nivel 2'), findsOneWidget);
+    expect(find.text('Nivel 2'), findsOneWidget);
     await goBack(tester);
     await goBack(tester);
 

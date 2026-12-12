@@ -47,7 +47,10 @@ class HomeScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 420),
           child: ListView(
             shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            // Se suma el padding del sistema (barra de navegación de Android).
+            padding:
+                const EdgeInsets.fromLTRB(20, 0, 20, 24) +
+                MediaQuery.paddingOf(context),
             children: [
               const _Header(),
               const SizedBox(height: 24),

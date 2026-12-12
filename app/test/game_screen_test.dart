@@ -187,7 +187,19 @@ void main() {
 
     await tester.tap(find.text('Siguiente'));
     await tester.pumpAndSettle();
-    expect(find.text('Fácil · Nivel 2'), findsOneWidget);
+    expect(find.text('Nivel 2'), findsOneWidget);
+  });
+
+  testWidgets('el AppBar muestra la dificultad y el nivel va encima del tablero', (tester) async {
+    await start(tester);
+    await openLevel(tester, easy1);
+
+    final subtitle = tester.widget<Text>(find.byKey(const ValueKey('brand-subtitle')));
+    expect(subtitle.data, 'Fácil');
+    expect(
+      tester.getRect(find.byKey(const ValueKey('level-title'))).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byKey(const ValueKey('cell-0'))).top),
+    );
   });
 
   testWidgets('en el último nivel de una dificultad el diálogo no muestra «Siguiente»', (

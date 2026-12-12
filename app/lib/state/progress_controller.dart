@@ -47,9 +47,9 @@ class ProgressController extends ChangeNotifier {
     return entry.cells;
   }
 
-  // Siguiente nivel de la misma dificultad, o null si es el último.
+  // Siguiente nivel de la misma dificultad y tamaño, o null si es el último.
   Level? nextOf(Level level) {
-    final list = levelsFile.levels[level.difficulty]!;
+    final list = levelsFile.levelsOf(level.difficulty, level.size);
     return level.index + 1 < list.length ? list[level.index + 1] : null;
   }
 

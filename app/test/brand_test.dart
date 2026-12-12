@@ -51,7 +51,8 @@ void main() {
     await tester.tap(find.byKey(ValueKey('level-${levels.levels[Difficulty.easy]!.first.id}')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('brand-title')), findsOneWidget);
-    expect(find.text('Fácil · Nivel 1'), findsOneWidget);
+    expect(find.text('Fácil'), findsOneWidget);
+    expect(find.text('Nivel 1'), findsOneWidget);
   });
 
   testWidgets('la pantalla de carga muestra el aguacate saltando', (tester) async {
