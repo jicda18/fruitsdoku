@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show EagerGestureRecognizer, kPrimaryButton;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -19,12 +20,58 @@ const _shakeDuration = Duration(milliseconds: 300);
 double boardGap(int size) => size <= 8 ? 3 : 2;
 
 // Tablero jugable: celdas redondeadas separadas por un hueco, colores de
-// región según el tema, marcas y conflictos en rojo.
-class BoardView extends StatelessWidget {
+// región según el tema, marcas y conflictos en rojo. Un solo detector de
+// puntero atiende a todo el tablero.
+class BoardView extends StatefulWidget {
   const BoardView({super.key, this.enabled = true});
 
   // Si es false, el tablero no acepta toques (por ejemplo, tras ganar).
   final bool enabled;
+
+  @override
+  State<BoardView> createState() => _BoardViewState();
+}
+
+class _BoardViewState extends State<BoardView> {
+  // Puntero del gesto en curso; los demás se ignoran hasta que se levanta.
+  int? _pointer;
+
+  // Celda en la que empezó el gesto y si el puntero ya ha salido de ella.
+  int _startCell = 0;
+  bool _leftStart = false;
+
+  @override
+  void didUpdateWidget(BoardView old) {
+    super.didUpdateWidget(old);
+    if (!widget.enabled) _pointer = null;
+  }
+
+  void _onPointerDown(PointerDownEvent event, _Grid grid) {
+    // Con el ratón solo cuenta el botón principal.
+    if (_pointer != null || event.buttons != kPrimaryButton) return;
+    final cell = grid.cellAt(event.localPosition);
+    if (cell == null) return;
+    _pointer = event.pointer;
+    _startCell = cell;
+    _leftStart = false;
+  }
+
+  void _onPointerMove(PointerEvent event, _Grid grid) {
+    if (event.pointer != _pointer) return;
+    if (grid.cellAt(event.localPosition) != _startCell) _leftStart = true;
+  }
+
+  void _onPointerUp(PointerUpEvent event, _Grid grid) {
+    if (!mounted || event.pointer != _pointer) return;
+    _onPointerMove(event, grid);
+    _pointer = null;
+    // Es un toque si nunca salió de la celda inicial.
+    if (!_leftStart) context.read<GameController>().tap(_startCell);
+  }
+
+  void _onPointerCancel(PointerCancelEvent event) {
+    if (event.pointer == _pointer) _pointer = null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,42 +82,90 @@ class BoardView extends StatelessWidget {
     final theme = Theme.of(context);
     final regionColors = regionColorsFor(theme.brightness);
     final gap = boardGap(level.size);
+    final enabled = widget.enabled;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final side = math.min(_maxBoardSide, math.min(constraints.maxWidth, constraints.maxHeight));
         // El padding del contenedor es igual al hueco entre celdas.
         final cellSide = (side - gap * (level.size + 1)) / level.size;
-        // Sin fondo propio: entre las celdas se ve el fondo de la pantalla.
-        return Container(
-          width: side,
-          height: side,
-          padding: EdgeInsets.all(gap),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (var row = 0; row < level.size; row++)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    for (var col = 0; col < level.size; col++)
-                      _Cell(
-                        index: row * level.size + col,
-                        row: row,
-                        rows: level.size,
-                        side: cellSide,
-                        color: regionColors[level.board[row * level.size + col]],
-                        mark: cells[row * level.size + col],
-                        conflict: conflicts.contains(row * level.size + col),
-                        onTap: enabled ? () => game.tap(row * level.size + col) : null,
-                      ),
-                  ],
-                ),
-            ],
+        final grid = _Grid(size: level.size, side: side, gap: gap);
+        // El árbol es el mismo con el tablero activado o no, para que las
+        // celdas conserven su estado al ganar.
+        return RawGestureDetector(
+          // Se queda con el puntero para que un arrastre sobre el tablero no
+          // mueva también lo que haya detrás (como el gesto atrás de iOS).
+          gestures: {
+            if (enabled)
+              EagerGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                EagerGestureRecognizer.new,
+                (_) {},
+              ),
+          },
+          excludeFromSemantics: true,
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: enabled ? (event) => _onPointerDown(event, grid) : null,
+            onPointerMove: enabled ? (event) => _onPointerMove(event, grid) : null,
+            onPointerUp: enabled ? (event) => _onPointerUp(event, grid) : null,
+            onPointerCancel: enabled ? _onPointerCancel : null,
+            // Sin fondo propio: entre las celdas se ve el fondo de la pantalla.
+            child: Container(
+              width: side,
+              height: side,
+              padding: EdgeInsets.all(gap),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (var row = 0; row < level.size; row++)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        for (var col = 0; col < level.size; col++)
+                          _Cell(
+                            index: row * level.size + col,
+                            row: row,
+                            rows: level.size,
+                            side: cellSide,
+                            color: regionColors[level.board[row * level.size + col]],
+                            mark: cells[row * level.size + col],
+                            conflict: conflicts.contains(row * level.size + col),
+                            // Solo para los lectores de pantalla; los punteros
+                            // los atiende el detector del tablero.
+                            onTap: enabled ? () => game.tap(row * level.size + col) : null,
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
           ),
         );
       },
     );
+  }
+}
+
+// Geometría del tablero para saber qué celda hay en cada punto. El hueco entre
+// dos celdas se reparte entre ambas y el margen exterior es de la celda del
+// borde, así que no hay zonas muertas.
+class _Grid {
+  const _Grid({required this.size, required this.side, required this.gap});
+
+  final int size;
+  final double side;
+  final double gap;
+
+  // Celda que contiene `point`, o null si cae fuera del tablero.
+  int? cellAt(Offset point) {
+    if (point.dx < 0 || point.dy < 0 || point.dx > side || point.dy > side) return null;
+    return _lineAt(point.dy) * size + _lineAt(point.dx);
+  }
+
+  // Fila o columna que corresponde a una coordenada.
+  int _lineAt(double value) {
+    final pitch = (side - gap) / size;
+    return ((value - gap / 2) / pitch).floor().clamp(0, size - 1);
   }
 }
 
@@ -179,9 +274,9 @@ class _CellState extends State<_Cell> with SingleTickerProviderStateMixin {
       ),
     };
 
-    return GestureDetector(
+    return Semantics(
       key: ValueKey('cell-$index'),
-      behavior: HitTestBehavior.opaque,
+      container: true,
       onTap: widget.onTap,
       child: AnimatedContainer(
         duration: motionDuration(context, _colorDuration),
