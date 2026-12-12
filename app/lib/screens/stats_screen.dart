@@ -7,12 +7,13 @@ import '../models/level.dart';
 import '../state/progress_controller.dart';
 import '../theme/palette.dart';
 import '../widgets/brand_app_bar.dart';
+import '../widgets/data_section.dart';
 import 'game_screen.dart' show difficultyLabels;
 
 String _time(int? ms) => ms == null ? '—' : formatElapsed(Duration(milliseconds: ms));
 
-// Estadísticas: resumen global, una tarjeta por dificultad con sus tamaños y
-// los récords por tamaño.
+// Estadísticas: resumen global, una tarjeta por dificultad con sus tamaños,
+// los récords por tamaño y la exportación del progreso.
 class StatsScreen extends StatelessWidget {
   const StatsScreen({super.key});
 
@@ -55,6 +56,8 @@ class StatsScreen extends StatelessWidget {
                       id: 'best-$size',
                     ),
                 ],
+                const SizedBox(height: 24),
+                const DataSection(),
               ],
             ),
           ),

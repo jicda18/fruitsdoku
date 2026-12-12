@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../logic/board_rules.dart';
 import '../logic/fingerprint.dart';
+import '../logic/progress_transfer.dart';
 import '../logic/unlock.dart' as unlock;
 import '../logic/unlock.dart' show LevelStatus;
 import '../models/level.dart';
@@ -92,6 +93,15 @@ class ProgressController extends ChangeNotifier {
     );
     _persist();
     return isRecord;
+  }
+
+  // Fusiona un progreso importado con el actual y lo guarda.
+  void importProgress(Progress imported) {
+    final merged = mergeProgress(progress, imported).progress;
+    progress.levels
+      ..clear()
+      ..addAll(merged.levels);
+    _persist();
   }
 
   LevelProgress _entry(Level level) =>
