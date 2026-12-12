@@ -110,6 +110,11 @@ class _LevelListScreenState extends State<LevelListScreen>
                 color: difficultyColors[widget.difficulty]!,
                 onSelected: _selectSize,
               ),
+              _SizeProgress(
+                levels: progress.levelsFile.levelsOf(widget.difficulty, size),
+                progress: progress,
+                color: difficultyColors[widget.difficulty]!,
+              ),
               Expanded(child: _grid(context, progress, size)),
             ],
           ),
@@ -199,6 +204,52 @@ class _SizeSelector extends StatelessWidget {
                   onSelected: (_) => onSelected(size),
                 ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Contador completados/total y barra del tamaño elegido.
+class _SizeProgress extends StatelessWidget {
+  const _SizeProgress({
+    required this.levels,
+    required this.progress,
+    required this.color,
+  });
+
+  final List<Level> levels;
+  final ProgressController progress;
+  final Color color; // color de la dificultad
+
+  @override
+  Widget build(BuildContext context) {
+    final completed = levels
+        .where((level) => progress.statusOf(level) == LevelStatus.completed)
+        .length;
+    final padding = MediaQuery.paddingOf(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16 + padding.left, 8, 16 + padding.right, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Completados: $completed/${levels.length}',
+            key: const ValueKey('size-count'),
+            style: Theme.of(context).textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              key: const ValueKey('size-progress'),
+              value: levels.isEmpty ? 0 : completed / levels.length,
+              minHeight: 10,
+              color: color,
+              backgroundColor: _softColor(color, Theme.of(context).colorScheme),
+            ),
           ),
         ],
       ),

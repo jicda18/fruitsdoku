@@ -99,6 +99,16 @@ void main() {
 
     // De vuelta en la lista: el primero completado y el segundo se puede abrir.
     expect(find.byType(LevelListScreen), findsOneWidget);
+    // El contador es el del tamaño elegido y cambia con él.
+    String sizeCount() =>
+        tester.widget<Text>(find.byKey(const ValueKey('size-count'))).data!;
+    int totalOf(int size) => levels.levelsOf(Difficulty.easy, size).length;
+    expect(sizeCount(), 'Completados: 1/${totalOf(6)}');
+    await tester.tap(find.byKey(const ValueKey('size-7')));
+    await tester.pumpAndSettle();
+    expect(sizeCount(), 'Completados: 0/${totalOf(7)}');
+    await tester.tap(find.byKey(const ValueKey('size-6')));
+    await tester.pumpAndSettle();
     expect(
       find.descendant(
         of: find.byKey(ValueKey('level-${easy1.id}')),
